@@ -1,7 +1,7 @@
 # Proposal: Upgrading BSL Tours Activity Finder into a Multi-Business Data & Lead Finder
 
 ## Goal
-Right now, the tool works well for **BSL Tours**, but the logic is hardcoded for Sri Lankan tour activities (sheet names, tour keywords, price filters, phone format, etc.). The goal is to restructure it so we can reuse the same platform for **any business or industry** (Airbnb/property management, Spices suppliers, Restaurants, Logistics, etc.) with **proper cost guardrails**, flexible API selection, ToS-safe caching, and clear separation between businesses.
+Right now, The logic is hardcoded for Sri Lankan tour activities (sheet names, tour keywords, price filters, phone format, etc.). The goal is to restructure it so we can reuse the same platform for **any business or industry** (Airbnb/property management, Spices suppliers, Restaurants, Logistics, etc.) with **proper cost guardrails**, flexible API selection, ToS-safe caching, and clear separation between businesses.
 
 To keep things practical and low-risk, this plan rolls out in **2 stages**.
 
