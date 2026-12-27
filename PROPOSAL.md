@@ -7,8 +7,8 @@ To keep things practical and low-risk, this plan rolls out in **2 stages**.
 
 ---
 
-## Stage 1: Flexible Engine + Cost Guardrails (Build Now)
-Keep BSL Tours working exactly as it does today, while moving all business-specific rules out of the code into configurable **Business Profiles**.
+## Stage 1: Flexible Engine + Cost Guardrails (Implemented & Verified)
+Keep BSL Tours working exactly as it does today, while moving all business-specific rules out of the code into configurable **Business Profiles** — manageable directly from the Web UI with no code changes.
 
 ### 1. Two Input Modes & Smart Input Hygiene
 - **Enrichment Mode (current):** Upload any `.xlsx` / `.csv` file and map your own columns (e.g., Business/Keyword, optional Location, Country, optional existing Phone/Email/Website) instead of requiring a fixed `Activities` sheet.
@@ -16,14 +16,15 @@ Keep BSL Tours working exactly as it does today, while moving all business-speci
   - **Smart Cell Splitting & Fill-Missing-Only:** Splits combined cells (e.g., `Email / Website` or multiple phones separated by `/`), preserves existing valid data without overwriting it, and skips rows that are already complete.
   - **Auto Deduplication:** Normalizes company/entity names (stripping legal suffixes, punctuation, extra spacing) before calling APIs so duplicate rows aren't billed twice.
   - **Direct Scrape If Website Exists:** When a row already includes a website URL, scrapes it directly ($0) instead of spending a search credit first.
-- **Discovery Mode (new):** No file needed — enter a category/keyword + area (e.g., *"cinnamon exporter"* in *"Matale"*, or *"villa management"* in *"Ella"*) to discover, deduplicate, and export matching businesses.
+- **Discovery Mode (No File Needed):** Enter or pick a category/keyword + multiple cities/areas via searchable comboboxes to discover, deduplicate, and export matching businesses (automatically filtering out listicles, directories, and associations).
 
 ### 2. Configurable Business Profiles (Templates)
 Each industry gets its own profile defining search rules, excluded domains, **trusted industry directories**, price/data keywords, noise filters, price ranges, country/phone rules, **completion rules** (what counts as "Complete" vs. "Needs Call/Research"), AI extraction prompt, cache TTLs, and custom output columns:
 - **BSL Tours Profile:** Complete = `Contact + Price`; extracts public ticket/tour prices, Sri Lanka focus, blocks `per night` and `bestsrilankatours.com`.
 - **Airbnb / Stays Profile:** Complete = `Contact + Nightly Rate` (configurable); allows `per night` / `room rate`, extracts nightly rates, booking links, and property manager contacts.
 - **Spices / Wholesale Profile (Example B2B Template):** Complete = `Phone + (Email or Website)` *(no price required)*; removes `"spice"` from generic stopwords, extracts custom fields like `contact_person`, `certifications`, `main_products`, and MOQ/export info, and allows `trusted_directory_domains` (e.g., EDB, DEA, Spice Council, IPC) instead of blindly skipping directories.
-- **Future Industries:** Tea, Logistics, Clinics, Restaurants, etc. can be added purely via config — no code changes required. *(Trusted directories are configurable per profile, e.g., Tea Board for tea, SLTDA for hotels.)*
+- **No-Code Profile Builder (UI):** Create, edit, and delete custom Business Profiles directly in the Web UI (`+ New` / `Edit` / `Delete`), including country/phone rules, completion mode, custom output fields, and keyword presets (`bsl_tours` default is protected).
+- **Future Industries:** Tea, Logistics, Clinics, Restaurants, etc. can be added in seconds from the UI or via JSON — no code changes required. *(Trusted directories are configurable per profile, e.g., Tea Board for tea, SLTDA for hotels.)*
 
 ### 3. Configurable Search Strategy (Default + User Override)
 Each profile defines a **default search strategy** (clearly shown in the UI as **`Default: ...`**), and users can switch strategies per job via a simple dropdown (subject to admin/budget permissions):
@@ -48,7 +49,8 @@ Each profile defines a **default search strategy** (clearly shown in the UI as *
   - Website contact details → **14–30 days**
   - Discovery / search URLs → **7–14 days**
   - Failed / no-match lookups → **Not cached** (so they can be retried)
-- **Domain-level caching:** Avoids re-scraping or re-running AI on websites we already fetched within TTL.
+- **Domain-level caching (Official Sites Only):** Avoids re-scraping or re-running AI on official company websites already fetched within TTL, while **bypassing** domain cache on multi-company directories and aggregators so contacts never leak across businesses.
+- **Official Website Priority & Data Hygiene:** Prioritizes company-owned domains over trusted directories and third-party portals/OTAs, strips tracking parameters (`srsltid`, `utm_*`), rejects junk/system emails and dummy repeated-digit phones, falls back to a site's root homepage + `/contact` when a subpage lacks contacts, and caps confidence (`High` requires an official site, name match, and verified contact/price).
 - **Google Places ToS Compliance:** Each cached record is tagged with `source_provider` and `policy_type`:
   - `place_id` can be stored **indefinitely** (with refresh handling if IDs change).
   - General Google Places content (name, phone, address, ratings, etc.) is **not warehoused long-term** — restricted to short temporary caching/auto-purge (and max 30 days where permitted for specific transient fields like coordinates), aligned with Google Maps Platform Terms of Service.
@@ -59,7 +61,7 @@ Each profile defines a **default search strategy** (clearly shown in the UI as *
 - **Hard limits (per job & per business):** Max rows, max budget/credits, max calls per provider (Google Places / Serper / Gemini), and configurable max alternative website scrapes.
 - **Safety stops & circuit breaker:** Live **Stop** button + automatic stop when limits hit (saving partial results so nothing is lost), plus automatic pause/fallback on `401 / 402 / 429`.
 - **Configurable unit pricing:** API cost rates live in config rather than hardcoded (Google Places pricing varies by SKU/fields requested).
-- **Live Credit & Provider Dashboard:** Displays the **active API/provider**, **live calls/credits used** (job, day, month), and **remaining app quota** against set limits.
+- **Live Credit & Provider Dashboard:** Displays the **active API/provider**, **live calls/credits used** (job, day, month), and **remaining app quota** against set limits, alongside Dark/Light UI, live ETA, quick result filters, clickable `mailto:` / `tel:` / WhatsApp links, **CSV + Excel** exports, and **Retry Missing** for incomplete rows.
   - *Note:* Serper and Google don't provide a simple API endpoint to pull live account balances from their dashboards, so we'll support an optional **manual starting balance** (deducting each call locally) alongside error-based fallback if credits run out.
 
 ### 6. Reliable Storage (`SQLite` via `SQLAlchemy` + `Alembic`)
