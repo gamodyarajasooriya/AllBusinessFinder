@@ -1,0 +1,140 @@
+{
+  "profile_id": "airbnb_stays",
+  "display_name": "Airbnb / Villa & Stays",
+  "description": "Find villa/property management companies, guesthouses, and holiday rentals with public contacts and nightly rates.",
+  "suggested_keywords": [
+    "villa management company",
+    "airbnb property management",
+    "boutique villa",
+    "luxury villa",
+    "holiday bungalow",
+    "guesthouse",
+    "serviced apartment",
+    "eco lodge",
+    "homestay"
+  ],
+  "country_name": "Sri Lanka",
+  "country_code": "lk",
+  "language": "en",
+  "phone_country_only": false,
+  "default_strategy": "cost_optimized",
+  "allowed_strategies": ["free_only", "cost_optimized", "serper_first", "google_places_first"],
+  "use_gemini": "if_missing",
+  "allow_fallback_on_limit": true,
+  "max_alt_scrapes": 3,
+  "skip_known_website_search": true,
+  "fill_missing_only": true,
+  "input": {
+    "default_sheet": "",
+    "query_template": "{query} {location} {country}",
+    "location_required": false,
+    "field_aliases": {
+      "name": ["property", "villa", "company", "business", "name"],
+      "location": ["location", "area", "city", "district"],
+      "phone": ["phone", "telephone", "whatsapp", "mobile", "contact"],
+      "email": ["email", "email / website"],
+      "website": ["website", "url", "link"],
+      "notes": ["notes", "description"]
+    }
+  },
+  "search": {
+    "excluded_domains": [
+      "shutterstock.com",
+      "istockphoto.com",
+      "gettyimages.",
+      "pinterest."
+    ],
+    "aggregator_domains": [
+      "airbnb.",
+      "booking.com",
+      "agoda.com",
+      "expedia.",
+      "hotels.com",
+      "trip.com",
+      "vrbo.com",
+      "villa-finder.com",
+      "hotels-apart.com",
+      "tripadvisor.",
+      "facebook.com",
+      "instagram.com",
+      "youtube.com",
+      "wikipedia.org",
+      "wa.me",
+      "api.whatsapp.com",
+      "g.co"
+    ],
+    "trusted_directory_domains": [
+      "sltda.gov.lk"
+    ],
+    "editorial_path_segments": [
+      "/blog/",
+      "/blogs/",
+      "/guide/",
+      "/guides/",
+      "/article/",
+      "/articles/",
+      "/news/",
+      "/wiki/"
+    ],
+    "relevance_stopwords": [
+      "sri", "lanka", "villa", "villas", "stay", "stays", "rental", "rentals",
+      "property", "management", "airbnb", "holiday", "home", "guest", "house",
+      "accommodation", "from", "and", "the", "with", "for", "near", "best"
+    ],
+    "generic_place_words": [
+      "villa", "villas", "resort", "hotel", "guesthouse", "guest", "house",
+      "bungalow", "cottage", "apartment", "suite", "suites", "stay", "stays",
+      "airbnb", "property", "management", "homestay", "lodge"
+    ],
+    "area_clusters": {}
+  },
+  "extraction": {
+    "extract_prices": true,
+    "relevant_link_keywords": [
+      "contact", "about", "rate", "rates", "price", "pricing",
+      "room", "rooms", "villa", "stay", "book", "reservation"
+    ],
+    "price_context_keywords": [
+      "per night", "a night", "/night", "nightly", "room rate", "villa rate",
+      "starting from", "rate", "price", "from", "double", "suite",
+      "per room", "low season", "high season", "peak"
+    ],
+    "price_exclude_noise": [
+      "including flight", "airfare", "airline", "deposit", "slider",
+      "bus fare", "bus ticket", "bus station"
+    ],
+    "multi_day_regex": "",
+    "group_or_charter_regex": "\\b(?:entire\\s+villa|whole\\s+villa|full\\s+villa|private\\s+villa|per\\s+month|monthly)\\b",
+    "excluded_currencies": ["INR", "₹"],
+    "min_lkr_price": 1500,
+    "min_fx_price": 15,
+    "max_fx_price": 5000,
+    "custom_fields": [
+      {"key": "nightly_rate", "label": "Nightly Rate"},
+      {"key": "bedrooms", "label": "Bedrooms"},
+      {"key": "booking_links", "label": "Booking / Platform Links"}
+    ],
+    "gemini_prompt_template": "Extract ONLY publicly stated facts from the text below for the {country} accommodation/property manager '{query}' in '{location}'. Do NOT invent or guess any email, phone, address, or price.\nReturn strict JSON with keys: matched_name, email, phone, address, public_price, currency, price_notes, nightly_rate, bedrooms, booking_links.\nUse empty string '' for any field not clearly present in the text.\n\nTEXT:\n{context_text}"
+  },
+  "completion": {
+    "mode": "contact_only",
+    "complete_label": "Complete (Contact Found)",
+    "partial_contact_label": "Partial (Contact Only)",
+    "partial_price_label": "Partial (Rate Only)",
+    "missing_label": "Needs Follow-up"
+  },
+  "cache_ttl_days": {
+    "prices": 5,
+    "contacts": 30,
+    "discovery": 14,
+    "google_places_temp_hours": 24,
+    "google_places_coords_days": 30
+  },
+  "export": {
+    "use_legacy_bsl_layout": false,
+    "primary_sheet": "Stays Public Data",
+    "options_sheet": "All Supplier Options",
+    "needs_action_sheet": "Needs Follow-up List",
+    "summary_sheet": "Location Summary"
+  }
+}

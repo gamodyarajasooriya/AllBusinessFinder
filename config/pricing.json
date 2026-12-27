@@ -1,0 +1,49 @@
+{
+  "_comment": "Configurable estimated unit costs in USD per API call. Update these values anytime provider pricing changes. Google Places API (New) pricing varies by SKU / FieldMask (requesting phone or website triggers Enterprise tier).",
+  "currency": "USD",
+  "providers": {
+    "google_places": {
+      "search_text": {
+        "unit_cost_usd": 0.035,
+        "free_monthly_cap": 1000,
+        "sku_note": "Enterprise tier when requesting phone/websiteUri in X-Goog-FieldMask; adjust per your Google Cloud billing SKU."
+      }
+    },
+    "serper": {
+      "search": {
+        "unit_cost_usd": 0.001,
+        "credits_per_call": 1,
+        "free_signup_credits": 2500
+      },
+      "places": {
+        "unit_cost_usd": 0.001,
+        "credits_per_call": 1,
+        "free_signup_credits": 2500
+      }
+    },
+    "gemini": {
+      "extract": {
+        "unit_cost_usd": 0.0005,
+        "sku_note": "Rough estimate per short scraped-text extraction call on Gemini Flash / Flash-Lite."
+      }
+    },
+    "duckduckgo": {
+      "search": {
+        "unit_cost_usd": 0.0,
+        "credits_per_call": 0
+      }
+    },
+    "nominatim": {
+      "search": {
+        "unit_cost_usd": 0.0,
+        "credits_per_call": 0
+      }
+    },
+    "website_scrape": {
+      "fetch": {
+        "unit_cost_usd": 0.0,
+        "credits_per_call": 0
+      }
+    }
+  }
+}

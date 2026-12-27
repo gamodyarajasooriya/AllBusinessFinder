@@ -1,0 +1,239 @@
+{
+  "profile_id": "tea_exporters",
+  "display_name": "Tea exporters",
+  "description": "Custom profile for Tea exporters.",
+  "suggested_keywords": [],
+  "country_name": "Sri Lanka",
+  "country_code": "lk",
+  "language": "en",
+  "phone_country_only": true,
+  "default_strategy": "cost_optimized",
+  "allowed_strategies": [
+    "free_only",
+    "cost_optimized",
+    "serper_first",
+    "google_places_first"
+  ],
+  "use_gemini": "if_missing",
+  "allow_fallback_on_limit": true,
+  "max_alt_scrapes": 3,
+  "skip_known_website_search": true,
+  "fill_missing_only": true,
+  "input": {
+    "default_sheet": "",
+    "query_template": "{query} {location} {country}",
+    "location_required": false,
+    "field_aliases": {
+      "name": [
+        "company",
+        "supplier",
+        "exporter",
+        "business",
+        "name"
+      ],
+      "location": [
+        "location",
+        "city",
+        "area",
+        "district",
+        "address"
+      ],
+      "phone": [
+        "phone",
+        "telephone",
+        "tel",
+        "mobile",
+        "whatsapp"
+      ],
+      "email": [
+        "email / website",
+        "email",
+        "e-mail",
+        "mail"
+      ],
+      "website": [
+        "website",
+        "web",
+        "url",
+        "site"
+      ],
+      "contact_person": [
+        "contact person",
+        "contact name",
+        "director",
+        "owner"
+      ],
+      "notes": [
+        "notes",
+        "certifications",
+        "remarks",
+        "description"
+      ],
+      "main_products": [
+        "main products",
+        "products",
+        "product list",
+        "items"
+      ]
+    }
+  },
+  "search": {
+    "excluded_domains": [],
+    "aggregator_domains": [
+      "facebook.com",
+      "instagram.com",
+      "youtube.com",
+      "wikipedia.org",
+      "linkedin.com",
+      "wa.me",
+      "api.whatsapp.com",
+      "g.co",
+      "linktr.ee"
+    ],
+    "trusted_directory_domains": [],
+    "editorial_path_segments": [
+      "/blog/",
+      "/blogs/",
+      "/recipe/",
+      "/recipes/",
+      "/article/",
+      "/articles/",
+      "/news/",
+      "/wiki/"
+    ],
+    "relevance_stopwords": [
+      "pvt",
+      "ltd",
+      "limited",
+      "private",
+      "company",
+      "co",
+      "corp",
+      "corporation",
+      "group",
+      "holdings",
+      "international",
+      "global",
+      "enterprises",
+      "trading",
+      "exports",
+      "export",
+      "exporters",
+      "imports",
+      "lanka",
+      "sri",
+      "ceylon",
+      "and",
+      "the",
+      "with",
+      "for"
+    ],
+    "generic_place_words": [
+      "pvt",
+      "ltd",
+      "limited",
+      "company",
+      "exports",
+      "export",
+      "exporters",
+      "trading",
+      "commodities",
+      "products",
+      "enterprises",
+      "international",
+      "global",
+      "holdings",
+      "group"
+    ],
+    "area_clusters": {}
+  },
+  "extraction": {
+    "extract_prices": true,
+    "relevant_link_keywords": [
+      "contact",
+      "about",
+      "product",
+      "products",
+      "catalog",
+      "catalogue",
+      "export",
+      "wholesale",
+      "bulk",
+      "certif",
+      "quality",
+      "inquiry",
+      "quote",
+      "price",
+      "moq",
+      "spice"
+    ],
+    "price_context_keywords": [
+      "per kg",
+      "/kg",
+      "per ton",
+      "per mt",
+      "wholesale",
+      "bulk",
+      "moq",
+      "fob",
+      "cif",
+      "price",
+      "rate",
+      "export price",
+      "quote"
+    ],
+    "price_exclude_noise": [
+      "per night",
+      "a night",
+      "room rate",
+      "including flight",
+      "airfare",
+      "bus fare",
+      "bus ticket",
+      "deposit",
+      "slider"
+    ],
+    "multi_day_regex": "",
+    "group_or_charter_regex": "\\b(?:per\\s+ton|per\\s+mt|fob|cif|container|bulk|wholesale|moq)\\b",
+    "excluded_currencies": [],
+    "min_lkr_price": 50,
+    "min_fx_price": 1,
+    "max_fx_price": 50000,
+    "custom_fields": [
+      {
+        "key": "contact_person",
+        "label": "Contact Person"
+      },
+      {
+        "key": "certifications",
+        "label": "Certifications"
+      },
+      {
+        "key": "main_products",
+        "label": "Main Products"
+      }
+    ],
+    "gemini_prompt_template": "Extract ONLY publicly stated facts from the text below for the {country} business/listing '{query}' in '{location}'. Do NOT invent or guess any email, phone, address, name, or price.\nReturn strict JSON with keys: matched_name, email, phone, address, contact_person, certifications, main_products, public_price, currency, price_notes.\nUse empty string '' for any field not clearly present in the text.\n\nTEXT:\n{context_text}"
+  },
+  "completion": {
+    "mode": "phone_and_digital",
+    "complete_label": "Complete (Phone + Email/Site)",
+    "partial_contact_label": "Partial (Contact Only)",
+    "partial_price_label": "Partial (Info Only)",
+    "missing_label": "Needs Research"
+  },
+  "cache_ttl_days": {
+    "prices": 7,
+    "contacts": 30,
+    "discovery": 14,
+    "google_places_temp_hours": 24,
+    "google_places_coords_days": 30
+  },
+  "export": {
+    "use_legacy_bsl_layout": false,
+    "primary_sheet": "Tea exporters Data",
+    "options_sheet": "All Supplier Options",
+    "needs_action_sheet": "Needs Follow-up List",
+    "summary_sheet": "Location Summary"
+  }
+}

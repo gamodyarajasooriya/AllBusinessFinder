@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+cache/
+data/
+output/
+*.xlsx
+!sample*.xlsx
+.pytest_cache/
+.vscode/
+pyrefly.toml

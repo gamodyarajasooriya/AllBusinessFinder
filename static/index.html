@@ -1,0 +1,1772 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi-Business Data &amp; Lead Finder</title>
+  <style>
+    :root {
+      --bg: #f3f6f5;
+      --surface: #ffffff;
+      --surface-2: #f8faf9;
+      --surface-hover: #f0f5f3;
+      --primary: #0f4c3a;
+      --primary-hover: #14624c;
+      --primary-soft: #e6f4ef;
+      --accent: #c2610c;
+      --accent-hover: #a14f08;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --text: #111827;
+      --text-2: #374151;
+      --muted: #6b7280;
+      --border: #e2e8e6;
+      --green-bg: #dcfce7;
+      --green-fg: #166534;
+      --yellow-bg: #fef9c3;
+      --yellow-fg: #854d0e;
+      --amber-bg: #fef3c7;
+      --amber-fg: #92400e;
+      --red-bg: #fee2e2;
+      --red-fg: #991b1b;
+      --info-bg: #e0f2fe;
+      --info-fg: #075985;
+      --shadow-sm: 0 1px 2px rgba(15, 76, 58, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body.dark {
+      --bg: #0c1210;
+      --surface: #141c19;
+      --surface-2: #1a2420;
+      --surface-hover: #212e29;
+      --primary: #22a07a;
+      --primary-hover: #2bb88d;
+      --primary-soft: rgba(34, 160, 122, 0.16);
+      --accent: #ea8c33;
+      --accent-hover: #f59e42;
+      --text: #eef3f1;
+      --text-2: #cbd5d1;
+      --muted: #93a39d;
+      --border: #26342f;
+      --green-bg: rgba(22, 163, 74, 0.22);
+      --green-fg: #86efac;
+      --yellow-bg: rgba(202, 138, 4, 0.22);
+      --yellow-fg: #fde047;
+      --amber-bg: rgba(217, 119, 6, 0.22);
+      --amber-fg: #fcd34d;
+      --red-bg: rgba(220, 38, 38, 0.22);
+      --red-fg: #fca5a5;
+      --info-bg: rgba(2, 132, 199, 0.22);
+      --info-fg: #7dd3fc;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(125deg, #0b3a2c 0%, #0f4c3a 55%, #165f4a 100%);
+      color: #fff;
+      padding: 16px 26px;
+      border-bottom: 3px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      display: grid; place-items: center; font-size: 19px;
+    }
+    header h1 { margin: 0; font-size: 19px; letter-spacing: -0.01em; font-weight: 700; }
+    header p { margin: 2px 0 0; opacity: 0.85; font-size: 12.5px; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-pill {
+      background: rgba(255,255,255,0.13);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+    .theme-btn {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.24);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.24); }
+
+    /* Layout */
+    .container { max-width: 1460px; margin: 18px auto 32px; padding: 0 18px; }
+    .grid { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 18px; align-items: start; }
+    @media (max-width: 1024px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-head {
+      display: flex; align-items: center; gap: 8px;
+      margin: 0 0 12px; font-size: 14.5px; font-weight: 700; color: var(--primary);
+    }
+    .step-dot {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--primary-soft); color: var(--primary);
+      display: inline-grid; place-items: center; font-size: 11.5px; font-weight: 700;
+    }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+    /* Inputs */
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin: 10px 0 4px; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="file"], input[type="search"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    input[type="file"] { padding: 7px; background: var(--surface-2); cursor: pointer; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: 12.5px; color: var(--text-2); cursor: pointer; }
+    .checkbox-row input { width: 15px; height: 15px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+
+    /* Mode switcher */
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      margin-top: 10px; background: var(--surface-2); padding: 4px;
+      border-radius: 9px; border: 1px solid var(--border);
+    }
+    .mode-btn {
+      border: none; background: transparent; padding: 8px 8px; border-radius: 7px;
+      font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s;
+    }
+    .mode-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+
+    /* Profile row & buttons */
+    .profile-row { display: flex; gap: 6px; align-items: center; }
+    .profile-row select { flex: 1; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border: none; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: transform 0.08s, background 0.15s, opacity 0.15s;
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn-row { display: flex; gap: 8px; margin-top: 14px; }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-stop { background: var(--danger); color: #fff; display: none; }
+    .btn-stop:hover { background: var(--danger-hover); }
+    .btn-download { background: var(--accent); color: #fff; font-size: 12.5px; padding: 7px 12px; }
+    .btn-download:hover { background: var(--accent-hover); }
+    .btn-outline {
+      background: var(--surface); color: var(--text-2); border: 1px solid var(--border);
+      font-size: 12px; padding: 6px 10px; border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .btn-outline:hover { background: var(--surface-hover); color: var(--primary); border-color: var(--primary); }
+    .btn-mini {
+      background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 600; padding: 6px 9px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+    }
+    .btn-mini:hover { background: var(--surface-hover); }
+    .btn-mini-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-mini-primary:hover { background: var(--primary-hover); }
+    .btn-mini-danger { background: var(--red-bg); color: var(--red-fg); border-color: transparent; }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+      font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--surface-hover); color: var(--primary); }
+
+    /* Presets */
+    .preset-row { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
+    .preset-btn {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .preset-btn:hover, .preset-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+    /* Suggestion pill */
+    .tip-pill {
+      display: none; margin-top: 8px; padding: 7px 10px;
+      border-radius: 8px; background: var(--info-bg); color: var(--info-fg);
+      font-size: 11.5px; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .tip-pill.show { display: flex; }
+    .tip-pill button {
+      background: var(--info-fg); color: #fff; border: none; border-radius: 6px;
+      padding: 3px 8px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+
+    /* Areas box & preview */
+    .areas-box {
+      max-height: 130px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 6px 8px; background: var(--surface-2); font-size: 12px;
+    }
+    .area-item { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-weight: 400; margin: 0; }
+    .area-item input { width: auto; accent-color: var(--primary); }
+
+    .preview-table-wrap { max-height: 165px; overflow: auto; border: 1px solid var(--border); border-radius: 7px; margin-top: 6px; }
+    .preview-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .preview-table th, .preview-table td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+    .preview-table th { background: var(--surface-2); position: sticky; top: 0; }
+
+    /* Estimate card */
+    .estimate-box {
+      margin-top: 12px; background: var(--primary-soft); border: 1px solid rgba(15, 76, 58, 0.22);
+      border-radius: 10px; padding: 11px 12px; font-size: 12px;
+    }
+    .estimate-box.warn { background: var(--amber-bg); border-color: rgba(180, 83, 9, 0.35); }
+    .est-title { font-weight: 700; color: var(--primary); display: flex; justify-content: space-between; align-items: baseline; }
+    .estimate-box.warn .est-title { color: var(--amber-fg); }
+    .est-sub { font-size: 11px; color: var(--muted); margin: 2px 0 7px; }
+    .estimate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; font-size: 11.5px; }
+
+    /* Alerts & Toasts */
+    .alert { margin-bottom: 12px; padding: 9px 12px; border-radius: 8px; font-size: 12.5px; display: none; }
+    .alert-warn { background: var(--amber-bg); color: var(--amber-fg); border: 1px solid rgba(180,83,9,0.28); }
+    .alert-err { background: var(--red-bg); color: var(--red-fg); border: 1px solid rgba(220,38,38,0.28); }
+    .toast-wrap { position: fixed; right: 20px; bottom: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
+    .toast {
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 11px 14px; box-shadow: var(--shadow-md);
+      font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      animation: slideIn 0.2s ease-out;
+    }
+    .toast.err { border-left-color: var(--danger); }
+    @keyframes slideIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Dashboard */
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .export-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 760px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 13px;
+    }
+    .metric .label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .metric .val { font-size: 22px; font-weight: 800; margin-top: 3px; color: var(--primary); letter-spacing: -0.02em; }
+    .metric .sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .progress-wrap { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; height: 10px; overflow: hidden; margin: 6px 0; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), #22a07a); transition: width 0.25s ease; }
+    .status-line { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    /* Tabs & quick filter chips */
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
+    .tab-btn {
+      background: none; border: none; padding: 8px 12px; font-size: 13px; font-weight: 600;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .filter-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .fchip {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+      border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .fchip:hover { border-color: var(--primary); color: var(--primary); }
+    .fchip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .copy-actions { display: flex; gap: 5px; margin-left: auto; flex-wrap: wrap; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; max-height: 540px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); position: sticky; top: 0; z-index: 2; font-weight: 700; font-size: 11.5px; color: var(--text-2); white-space: nowrap; }
+    tbody tr:hover { background: var(--surface-hover); }
+    .cell-link { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .cell-link:hover { text-decoration: underline; }
+    .contact-item { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; flex-wrap: wrap; }
+    .wa-badge {
+      background: #16a34a; color: #fff; text-decoration: none; font-size: 10px; font-weight: 700;
+      padding: 1px 5px; border-radius: 4px; line-height: 1.4;
+    }
+    .wa-badge:hover { background: #15803d; }
+    .copy-mini {
+      background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 4px;
+      padding: 0 4px; font-size: 10px; cursor: pointer; line-height: 1.4;
+    }
+    .copy-mini:hover { color: var(--primary); border-color: var(--primary); }
+
+    /* Badges */
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+    .b-found { background: var(--green-bg); color: var(--green-fg); }
+    .b-partial-c { background: var(--yellow-bg); color: var(--yellow-fg); }
+    .b-partial-p { background: var(--amber-bg); color: var(--amber-fg); }
+    .b-call { background: var(--red-bg); color: var(--red-fg); }
+    .b-info { background: var(--info-bg); color: var(--info-fg); }
+    .conf-dot { display: inline-block; font-size: 10px; font-weight: 700; margin-top: 3px; }
+    .conf-high { color: var(--green-fg); }
+    .conf-med { color: var(--amber-fg); }
+    .conf-low { color: var(--muted); }
+    .muted { color: var(--muted); font-size: 12px; }
+    .secret-input { -webkit-text-security: disc; }
+    .alt-details { margin-top: 5px; font-size: 11px; }
+    .alt-details summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+    .alt-list { margin: 5px 0 0; padding-left: 10px; border-left: 2px solid var(--border); }
+    .alt-item { margin-bottom: 4px; }
+    .link-stack { display: flex; flex-direction: column; gap: 3px; white-space: nowrap; }
+    .sub-link { font-size: 10.5px; color: var(--muted); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    details.collapsible { margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; background: var(--surface-2); }
+    details.collapsible summary { font-size: 12px; font-weight: 600; cursor: pointer; color: var(--primary); }
+    .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    @media (max-width: 760px) { .balance-grid { grid-template-columns: 1fr; } }
+    .bal-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--surface-2); }
+    .bal-card h3 { margin: 0 0 6px; font-size: 13.5px; color: var(--primary); }
+    .cf-pill { display: inline-block; background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; margin: 2px 2px 0 0; font-size: 10.5px; }
+
+    /* Combobox */
+    .combo-wrap { position: relative; }
+    .combo-dropdown {
+      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 2px);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+      box-shadow: var(--shadow-md); max-height: 195px; overflow-y: auto; z-index: 40;
+    }
+    .combo-dropdown.open { display: block; }
+    .combo-opt {
+      padding: 7px 10px; font-size: 12.5px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .combo-opt:last-child { border-bottom: none; }
+    .combo-opt:hover { background: var(--primary-soft); color: var(--primary); }
+    .combo-opt.custom-add { font-weight: 600; color: var(--primary); background: var(--surface-2); }
+    .combo-tag { font-size: 10px; color: var(--muted); }
+    .chips-box { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; min-height: 22px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid rgba(15, 76, 58, 0.25); border-radius: 999px;
+      padding: 2px 9px; font-size: 11.5px; font-weight: 600;
+    }
+    .chip button { border: none; background: none; color: var(--primary); font-size: 13px; line-height: 1; cursor: pointer; padding: 0; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 100; align-items: center; justify-content: center; padding: 18px; backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 590px; max-height: 90vh; overflow-y: auto;
+      padding: 22px; box-shadow: var(--shadow-md);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .modal-header h2 { margin: 0; font-size: 17px; color: var(--primary); }
+    .modal-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🧭</div>
+      <div>
+        <h1>Multi-Business Data &amp; Lead Finder</h1>
+        <p>Enrich any Excel/CSV or discover new businesses — profile-driven, ToS-safe, with live cost guardrails.</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-pill" id="headerUsagePill">Today: $0.00 · Month: $0.00</div>
+      <button type="button" class="theme-btn" id="themeToggle" title="Toggle dark/light mode">🌙 Dark</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+      <!-- LEFT SIDEBAR -->
+      <div class="card">
+        <div class="section-head"><span class="step-dot">1</span> Business &amp; Input Mode</div>
+
+        <label for="profileSelect" style="margin-top:0;">Business Profile</label>
+        <div class="profile-row">
+          <select id="profileSelect"></select>
+          <button type="button" class="btn-mini btn-mini-primary" id="newProfileBtn" title="Create a new business profile">+ New</button>
+          <button type="button" class="btn-mini" id="editProfileBtn" title="Edit selected profile">Edit</button>
+        </div>
+        <div id="profileDesc" class="muted" style="margin-top:4px; font-size:11.5px;">Loading profiles...</div>
+
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" data-mode="enrich">📄 Enrich File</button>
+          <button type="button" class="mode-btn" data-mode="discover">🔍 Discover Leads</button>
+        </div>
+
+        <!-- ENRICH PANEL -->
+        <div id="enrichPanel">
+          <label for="excelFile">Upload Excel (.xlsx) or CSV (.csv)</label>
+          <input type="file" id="excelFile" accept=".xlsx,.csv" />
+          <div id="fileSummary" class="muted" style="margin-top:5px; font-size:11.5px;">Upload a workbook or CSV to preview rows &amp; auto-map columns.</div>
+
+          <div id="sheetSection" style="display:none;">
+            <label for="sheetSelect">Sheet</label>
+            <select id="sheetSelect"></select>
+          </div>
+
+          <details class="collapsible" id="previewDetails" style="display:none;">
+            <summary>First 5 Rows Preview (auto-split)</summary>
+            <div class="preview-table-wrap" id="previewTableWrap"></div>
+          </details>
+
+          <details class="collapsible" id="mapperDetails" style="display:none;">
+            <summary>Column Mapping (auto-detected)</summary>
+            <div id="mapperFields" style="margin-top:6px;"></div>
+          </details>
+
+          <div id="areaSection" style="display:none; margin-top:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label style="margin:0;">Filter by Location / Area</label>
+              <div style="display:flex; gap:5px;">
+                <button type="button" class="btn-secondary" id="selectAllAreas">All</button>
+                <button type="button" class="btn-secondary" id="clearAreas">None</button>
+              </div>
+            </div>
+            <div class="areas-box" id="areasBox" style="margin-top:5px;"></div>
+          </div>
+
+          <label for="limitRows">Max rows to process <span class="muted" style="font-weight:400;">(0 = all)</span></label>
+          <input type="number" id="limitRows" min="0" value="15" />
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-limit="5">Test 5</button>
+            <button type="button" class="preset-btn active" data-limit="15">Test 15</button>
+            <button type="button" class="preset-btn" data-limit="50">50 rows</button>
+            <button type="button" class="preset-btn" data-limit="0">All (0)</button>
+          </div>
+        </div>
+
+        <!-- DISCOVER PANEL -->
+        <div id="discoverPanel" style="display:none;">
+          <label for="discoverKeyword">Business Category / Keyword</label>
+          <div class="combo-wrap">
+            <input type="text" id="discoverKeyword" autocomplete="off" placeholder="Search or type any category (e.g. tea exporter)" />
+            <div class="combo-dropdown" id="keywordDropdown"></div>
+          </div>
+          <div class="muted" style="font-size:11px; margin-top:3px;">Pick a suggestion or type any custom keyword.</div>
+
+          <div class="tip-pill" id="profileTipPill">
+            <span id="profileTipText"></span>
+            <button type="button" id="profileTipSwitchBtn">Switch</button>
+          </div>
+
+          <label for="areaSearchInput">Areas / Cities</label>
+          <div class="combo-wrap">
+            <input type="text" id="areaSearchInput" autocomplete="off" placeholder="Search or type a city &amp; press Enter..." />
+            <div class="combo-dropdown" id="areaDropdown"></div>
+          </div>
+          <div class="chips-box" id="selectedAreasChips"></div>
+          <div class="muted" style="font-size:11px; margin-top:2px;">Leave empty to search country-wide.</div>
+
+          <label for="maxResultsPerArea">Max results per area</label>
+          <input type="number" id="maxResultsPerArea" min="1" max="50" value="10" />
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-maxres="5">5 / area</button>
+            <button type="button" class="preset-btn active" data-maxres="10">10 / area</button>
+            <button type="button" class="preset-btn" data-maxres="20">20 / area</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+        <div class="section-head"><span class="step-dot">2</span> Strategy &amp; Cost Guardrails</div>
+
+        <label for="strategySelect" style="margin-top:0;">Search Strategy <span class="badge b-info" id="defaultBadge">Default</span></label>
+        <select id="strategySelect"></select>
+
+        <div class="row-2">
+          <div>
+            <label for="geminiMode">Gemini AI Extraction</label>
+            <select id="geminiMode">
+              <option value="if_missing">Only if missing</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <div>
+            <label for="maxBudgetUsd">Max Budget Cap ($)</label>
+            <input type="number" id="maxBudgetUsd" min="0" step="0.01" placeholder="e.g. 1.00" />
+          </div>
+        </div>
+
+        <div class="checkbox-row"><input type="checkbox" id="allowFallback" checked /><span>Allow free fallback on limit / error</span></div>
+        <div class="checkbox-row"><input type="checkbox" id="fillMissingOnly" checked /><span>Fill missing fields only (skip complete rows)</span></div>
+        <div class="checkbox-row"><input type="checkbox" id="dedupeRows" checked /><span>Auto-deduplicate similar names (save credits)</span></div>
+        <div class="checkbox-row"><input type="checkbox" id="scrapeSites" checked /><span>Scrape websites for contacts &amp; custom fields</span></div>
+        <div class="checkbox-row"><input type="checkbox" id="useCache" checked /><span>Use ToS-safe cache (domain + query TTL)</span></div>
+
+        <div class="estimate-box" id="estimateBox">
+          <div class="est-title">
+            <span>Pre-Run Cost Estimate</span>
+            <span id="estCost">$0.0000</span>
+          </div>
+          <div class="est-sub" id="estFreeNote">Est. paid-tier API value (free credits used first until quota ends).</div>
+          <div id="estBody" class="muted">Upload a file or enter discovery keywords to calculate estimate.</div>
+        </div>
+
+        <details class="collapsible">
+          <summary>Optional API Key Overrides</summary>
+          <p class="muted" id="envKeyStatus" style="margin:6px 0 4px; font-size:11.5px;">Checking .env key status...</p>
+          <label for="googleKey">Google Places API Key</label>
+          <input type="text" class="secret-input" id="googleKey" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Leave blank to use .env" />
+          <label for="serperKey">Serper.dev API Key</label>
+          <input type="text" class="secret-input" id="serperKey" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Leave blank to use .env" />
+          <label for="geminiKey">Gemini API Key</label>
+          <input type="text" class="secret-input" id="geminiKey" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Leave blank to use .env" />
+          <label for="maxGeminiCalls">Max Gemini Calls (per job)</label>
+          <input type="number" id="maxGeminiCalls" min="0" placeholder="Optional cap" />
+        </details>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="startBtn" disabled>Start Lookup</button>
+          <button class="btn btn-stop" id="stopBtn" type="button">Stop</button>
+        </div>
+      </div>
+
+      <!-- RIGHT DASHBOARD -->
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0; font-size:16px; color:var(--primary);">Results &amp; Telemetry Dashboard</h2>
+          <div class="export-group">
+            <button type="button" class="btn-outline" id="retryMissingBtn" style="display:none;" title="Re-run only incomplete rows with a higher-accuracy strategy">↻ Retry Missing</button>
+            <a class="btn-outline" id="downloadCsvBtn" href="#" style="display:none;">⬇ CSV</a>
+            <a class="btn btn-download" id="downloadBtn" href="#" style="display:none;">⬇ Excel (.xlsx)</a>
+          </div>
+        </div>
+
+        <div id="guardrailAlert" class="alert alert-warn"></div>
+
+        <div class="metrics">
+          <div class="metric"><div class="label">Processed</div><div class="val" id="mProcessed">0</div><div class="sub" id="mCacheSub">Cache hits: 0</div></div>
+          <div class="metric"><div class="label">Complete</div><div class="val" id="mComplete">0</div><div class="sub" id="mCompleteRule">Profile rule</div></div>
+          <div class="metric"><div class="label">Needs Action</div><div class="val" id="mCall">0</div><div class="sub" id="mPartialSub">Partial: 0</div></div>
+          <div class="metric"><div class="label">Est. API Value</div><div class="val" id="mCost">$0.0000</div><div class="sub" id="mActiveProv">Idle</div></div>
+        </div>
+
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="status-line">
+          <span id="statusLine">Select a profile and upload a file or switch to Discover Leads.</span>
+          <span id="etaLine"></span>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="all">All Results</button>
+          <button type="button" class="tab-btn" data-tab="call">Needs Action</button>
+          <button type="button" class="tab-btn" data-tab="history">Job History</button>
+          <button type="button" class="tab-btn" data-tab="usage">Credits &amp; Usage</button>
+          <input type="search" id="searchFilter" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="Filter results... (press /)" style="margin-left:auto; max-width:230px; padding:6px 10px;" />
+        </div>
+
+        <!-- RESULTS TABLE PANEL -->
+        <div id="panelResults" class="panel active">
+          <div class="filter-bar">
+            <button type="button" class="fchip active" data-chip="all">All</button>
+            <button type="button" class="fchip" data-chip="complete">Complete</button>
+            <button type="button" class="fchip" data-chip="high">High Conf.</button>
+            <button type="button" class="fchip" data-chip="no_email">Missing Email</button>
+            <button type="button" class="fchip" data-chip="no_phone">Missing Phone</button>
+            <div class="copy-actions">
+              <button type="button" class="btn-secondary" id="copyEmailsBtn">Copy Emails</button>
+              <button type="button" class="btn-secondary" id="copyPhonesBtn">Copy Phones</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Row</th>
+                  <th>Location</th>
+                  <th>Business / Query</th>
+                  <th>Status &amp; Conf.</th>
+                  <th>Matched Venue</th>
+                  <th>Email</th>
+                  <th>Phone / WhatsApp</th>
+                  <th>Price / Extra Info</th>
+                  <th>Address / Notes</th>
+                  <th>Links &amp; Source</th>
+                </tr>
+              </thead>
+              <tbody id="resultsBody">
+                <tr><td colspan="10" class="muted" style="text-align:center; padding:28px;">No results yet. Upload a spreadsheet or run Discover Leads to get started.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- JOB HISTORY PANEL -->
+        <div id="panelHistory" class="panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Job ID</th>
+                  <th>Profile</th>
+                  <th>Mode / Strategy</th>
+                  <th>Source</th>
+                  <th>Status</th>
+                  <th>Progress</th>
+                  <th>Est. Value</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr><td colspan="8" class="muted" style="text-align:center; padding:20px;">No jobs yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CREDITS & USAGE PANEL -->
+        <div id="panelUsage" class="panel">
+          <div class="muted" style="margin-bottom:8px;">
+            Note: Serper.dev and Google Cloud do not expose live account balances via regular API keys.
+            Enter your dashboard starting balance below — the app deducts every locally logged call automatically.
+          </div>
+          <div id="usageSummaryWrap" class="metrics" style="margin-top:8px;"></div>
+          <div class="balance-grid" id="balancesGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE / EDIT PROFILE MODAL -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="profileModalTitle">Create New Business Profile</h2>
+        <button type="button" class="btn-mini" id="closeProfileModal">✕</button>
+      </div>
+      <div class="muted" style="margin-bottom:8px;">Configure any industry right here — no JSON or code editing needed.</div>
+      <div id="profileModalError" class="alert alert-err" style="margin-bottom:8px;"></div>
+
+      <div class="row-2">
+        <div>
+          <label for="pmDisplayName">Profile Name *</label>
+          <input type="text" id="pmDisplayName" placeholder="e.g. Tea Exporters, Dental Clinics" />
+        </div>
+        <div id="pmBaseWrap">
+          <label for="pmBaseTemplate">Start From Template</label>
+          <select id="pmBaseTemplate">
+            <option value="spices_wholesale">B2B Suppliers / Companies</option>
+            <option value="airbnb_stays">Stays / Villas / Hotels</option>
+            <option value="bsl_tours">Activities / Tours / Tickets</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="pmDescription">Description</label>
+      <input type="text" id="pmDescription" placeholder="What businesses or data does this profile find?" />
+
+      <div class="row-2">
+        <div>
+          <label for="pmCountryName">Country Name</label>
+          <input type="text" id="pmCountryName" list="countryPresets" placeholder="Sri Lanka" value="Sri Lanka" />
+          <datalist id="countryPresets">
+            <option value="Sri Lanka"></option>
+            <option value="India"></option>
+            <option value="United Kingdom"></option>
+            <option value="Australia"></option>
+            <option value="United Arab Emirates"></option>
+            <option value="Singapore"></option>
+            <option value="United States"></option>
+            <option value="Maldives"></option>
+            <option value="Thailand"></option>
+            <option value="Malaysia"></option>
+          </datalist>
+        </div>
+        <div>
+          <label for="pmCountryCode">Country Code (2-letter)</label>
+          <input type="text" id="pmCountryCode" maxlength="4" placeholder="lk" value="lk" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="pmStrategy">Default Search Strategy</label>
+          <select id="pmStrategy">
+            <option value="cost_optimized">Cost-Optimized (Free -> Serper)</option>
+            <option value="serper_first">Serper First (Balanced)</option>
+            <option value="google_places_first">Google Places First (High Accuracy)</option>
+            <option value="free_only">Free Only ($0)</option>
+          </select>
+        </div>
+        <div>
+          <label for="pmCompletion">Complete Rule</label>
+          <select id="pmCompletion">
+            <option value="phone_and_digital">Phone + (Email or Website)</option>
+            <option value="contact_only">Any Contact (Phone or Email)</option>
+            <option value="contact_and_price">Contact + Price Required</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2" style="margin-top:4px;">
+        <div class="checkbox-row"><input type="checkbox" id="pmPhoneCountryOnly" checked /><span>Local country phone filter only</span></div>
+        <div class="checkbox-row"><input type="checkbox" id="pmExtractPrices" checked /><span>Extract public prices</span></div>
+      </div>
+      <div class="row-2">
+        <div class="checkbox-row"><input type="checkbox" id="pmAllowNightly" /><span>Allow "per night" / room rates</span></div>
+        <div class="checkbox-row"><input type="checkbox" id="pmFillMissing" checked /><span>Fill missing fields only</span></div>
+      </div>
+
+      <label for="pmCustomFields">Extra Fields to Extract (comma-separated, optional)</label>
+      <input type="text" id="pmCustomFields" placeholder="e.g. Contact Person, Certifications, Main Products" />
+
+      <label for="pmSuggestedKeywords">Suggested Search Keywords (comma-separated, optional)</label>
+      <input type="text" id="pmSuggestedKeywords" placeholder="e.g. ceylon tea exporter, bulk tea supplier" />
+
+      <label for="pmTrustedDirs">Trusted Industry Directories (comma-separated domains, optional)</label>
+      <input type="text" id="pmTrustedDirs" placeholder="e.g. srilankateaboard.lk, sltda.gov.lk" />
+
+      <label for="pmExcluded">Excluded Domains (comma-separated, optional)</label>
+      <input type="text" id="pmExcluded" placeholder="e.g. mycompany.com, pinterest." />
+
+      <div class="modal-footer">
+        <button type="button" class="btn-mini btn-mini-danger" id="deleteProfileBtn" style="display:none;">Delete Profile</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" class="btn-mini" id="cancelProfileBtn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveProfileBtn" style="padding:7px 16px;">Save Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    const STORAGE_KEY = "mb_lead_finder_prefs_v1";
+    const STRATEGY_LABELS = {
+      cost_optimized: "Cost-Optimized (Free → Serper → AI)",
+      free_only: "Free Only ($0 — DDG + OSM)",
+      serper_first: "Serper First (Balanced)",
+      google_places_first: "Google Places First (High Accuracy)",
+    };
+    const MAPPER_FIELDS = [
+      { key: "name", label: "Business / Activity *" },
+      { key: "location", label: "Location / Area (optional)" },
+      { key: "phone", label: "Existing Phone" },
+      { key: "email", label: "Existing Email / Combined" },
+      { key: "website", label: "Existing Website" },
+      { key: "contact_person", label: "Contact Person" },
+      { key: "notes", label: "Notes / Certifications" },
+      { key: "main_products", label: "Main Products" },
+    ];
+    const COUNTRY_CODES = {
+      "sri lanka": "lk", "india": "in", "united kingdom": "gb", "uk": "gb",
+      "australia": "au", "united arab emirates": "ae", "uae": "ae",
+      "singapore": "sg", "united states": "us", "usa": "us",
+      "maldives": "mv", "thailand": "th", "malaysia": "my",
+    };
+    const SL_AREAS = [
+      "Colombo", "Kandy", "Galle", "Ella", "Mirissa", "Negombo", "Matara", "Matale",
+      "Sigiriya", "Dambulla", "Nuwara Eliya", "Jaffna", "Trincomalee", "Arugam Bay",
+      "Tangalle", "Unawatuna", "Bentota", "Hikkaduwa", "Anuradhapura", "Polonnaruwa",
+      "Yala", "Udawalawe", "Weligama", "Ahangama", "Hiriketiya", "Pasikudah",
+      "Batticaloa", "Ampara", "Kalmunai", "Kurunegala", "Ratnapura", "Badulla",
+      "Gampaha", "Kalutara", "Kegalle", "Puttalam", "Hatton", "Haputale",
+      "Kataragama", "Embilipitiya", "Karandeniya", "Mawanella", "Gampola",
+      "Homagama", "Piliyandala", "Padukka", "Ratmalana", "Malabe", "Ambalangoda",
+      "Deiyandara", "Akurana", "Kitulgala", "Kalpitiya", "Sinharaja", "Habarana"
+    ];
+    const GLOBAL_AREAS = [
+      "London", "Manchester", "Dubai", "Abu Dhabi", "Singapore", "Sydney", "Melbourne",
+      "Mumbai", "Delhi", "Bengaluru", "Chennai", "Kochi", "Male", "Bangkok", "Phuket",
+      "Kuala Lumpur", "New York", "Toronto", "Paris", "Berlin"
+    ];
+    const GENERAL_KEYWORDS = [
+      "tea exporter", "logistics company", "freight forwarder", "dental clinic",
+      "medical center", "restaurant", "cafe", "bakery", "digital marketing agency",
+      "software company", "event planner", "wedding venue", "travel agency",
+      "car rental", "hardware store", "solar panel installer", "construction company",
+      "furniture manufacturer", "garment factory", "catering service"
+    ];
+    const PROFILE_HINTS = [
+      { profile_id: "airbnb_stays", label: "Airbnb / Villa & Stays", words: ["villa", "airbnb", "stay", "bungalow", "guesthouse", "homestay", "hotel", "resort", "accommodation", "property management"] },
+      { profile_id: "bsl_tours", label: "BSL Tours (Activities)", words: ["whale watching", "safari", "tuk tuk", "zip line", "cooking class", "boat tour", "diving", "surfing", "day tour"] },
+      { profile_id: "spices_wholesale", label: "Spices & B2B Suppliers", words: ["spice", "cinnamon", "pepper", "cardamom", "clove", "nutmeg", "oleoresin"] },
+    ];
+
+    const profileSelect = document.getElementById("profileSelect");
+    const profileDesc = document.getElementById("profileDesc");
+    const strategySelect = document.getElementById("strategySelect");
+    const defaultBadge = document.getElementById("defaultBadge");
+    const excelFileInput = document.getElementById("excelFile");
+    const fileSummary = document.getElementById("fileSummary");
+    const sheetSection = document.getElementById("sheetSection");
+    const sheetSelect = document.getElementById("sheetSelect");
+    const previewDetails = document.getElementById("previewDetails");
+    const previewTableWrap = document.getElementById("previewTableWrap");
+    const mapperDetails = document.getElementById("mapperDetails");
+    const mapperFields = document.getElementById("mapperFields");
+    const areaSection = document.getElementById("areaSection");
+    const areasBox = document.getElementById("areasBox");
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const downloadCsvBtn = document.getElementById("downloadCsvBtn");
+    const retryMissingBtn = document.getElementById("retryMissingBtn");
+    const progressBar = document.getElementById("progressBar");
+    const statusLine = document.getElementById("statusLine");
+    const etaLine = document.getElementById("etaLine");
+    const guardrailAlert = document.getElementById("guardrailAlert");
+    const resultsBody = document.getElementById("resultsBody");
+    const searchFilter = document.getElementById("searchFilter");
+
+    let profilesMap = {};
+    let currentMode = "enrich";
+    let currentTab = "all";
+    let currentChip = "all";
+    let currentJobId = null;
+    let latestResults = [];
+    let pollTimer = null;
+    let jobStartMs = 0;
+    let inspectHeaders = [];
+    let estimateTimer = null;
+    let selectedDiscoverAreas = [];
+    let editingProfileId = null;
+    let suggestedSwitchProfileId = null;
+    let envKeyFlags = { google_places: false, serper: false, gemini: false };
+
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function showToast(msg, isError = false, actionHtml = "") {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = `toast${isError ? " err" : ""}`;
+      el.innerHTML = `<span>${msg}</span>${actionHtml}`;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 5500);
+    }
+
+    function loadPrefs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function savePrefs(patch) {
+      const merged = { ...loadPrefs(), ...patch };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (_) {}
+    }
+
+    function applyTheme(dark) {
+      document.body.classList.toggle("dark", !!dark);
+      document.getElementById("themeToggle").textContent = dark ? "☀ Light" : "🌙 Dark";
+      savePrefs({ dark: !!dark });
+    }
+
+    function currentProfile() { return profilesMap[profileSelect.value] || null; }
+
+    function statusBadge(status, needsCall, conf) {
+      const s = String(status || "");
+      let cls = "b-call";
+      if (!needsCall) cls = "b-found";
+      else if (s.toLowerCase().includes("contact")) cls = "b-partial-c";
+      else if (s.toLowerCase().includes("partial")) cls = "b-partial-p";
+      const c = String(conf || "Low");
+      const cCls = c === "High" ? "conf-high" : (c === "Medium" ? "conf-med" : "conf-low");
+      return `<span class="badge ${cls}">${esc(s)}</span><div class="conf-dot ${cCls}">● ${esc(c)} confidence</div>`;
+    }
+
+    function linkLabel(url) {
+      const u = String(url || "").toLowerCase();
+      if (u.includes("facebook.com")) return "Facebook";
+      if (u.includes("instagram.com")) return "Instagram";
+      if (u.includes("tripadvisor.")) return "TripAdvisor";
+      if (u.includes("viator.com")) return "Viator";
+      if (u.includes("getyourguide.com") || u.includes("gyg.me")) return "GetYourGuide";
+      if (u.includes("wa.me/") || u.includes("whatsapp.com")) return "WhatsApp";
+      if (u.includes("google.com/maps") || u.includes("maps.google.")) return "Google Maps";
+      if (u.includes("openstreetmap.org")) return "OpenStreetMap";
+      return "Open Link";
+    }
+
+    function renderEmailsCell(raw) {
+      if (!raw) return `<span class="muted">—</span>`;
+      return String(raw).split(";").map(x => x.trim()).filter(Boolean).map(em =>
+        `<div class="contact-item">
+          <a class="cell-link" href="mailto:${esc(em)}">${esc(em)}</a>
+          <button type="button" class="copy-mini" title="Copy email" onclick="copyText('${esc(em)}')">📋</button>
+        </div>`
+      ).join("");
+    }
+
+    function renderPhonesCell(raw) {
+      if (!raw) return `<span class="muted">—</span>`;
+      return String(raw).split(";").map(x => x.trim()).filter(Boolean).map(ph => {
+        const digits = ph.replace(/\D/g, "");
+        const waDigits = digits.startsWith("0") && digits.length === 10 ? "94" + digits.slice(1) : digits;
+        const telHref = ph.startsWith("+") ? ph.replace(/[^\d+]/g, "") : digits;
+        return `<div class="contact-item">
+          <a class="cell-link" href="tel:${esc(telHref)}">${esc(ph)}</a>
+          ${waDigits.length >= 9 ? `<a class="wa-badge" href="https://wa.me/${esc(waDigits)}" target="_blank" rel="noopener" title="Open WhatsApp">WA</a>` : ""}
+          <button type="button" class="copy-mini" title="Copy phone" onclick="copyText('${esc(ph)}')">📋</button>
+        </div>`;
+      }).join("");
+    }
+
+    window.copyText = (txt) => {
+      navigator.clipboard?.writeText(txt).then(() => showToast(`Copied: <b>${esc(txt.slice(0, 40))}</b>`));
+    };
+
+    function renderLinkCell(r) {
+      const links = [];
+      if (r.website) links.push(`<a class="cell-link" href="${esc(r.website)}" target="_blank" rel="noopener">Website ↗</a>`);
+      else if (r.source_url) links.push(`<a class="cell-link" href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(linkLabel(r.source_url))} ↗</a>`);
+      const primary = r.website || r.source_url || "";
+      if (r.maps_url && r.maps_url !== primary) {
+        links.push(`<a class="sub-link" href="${esc(r.maps_url)}" target="_blank" rel="noopener">📍 Google Maps</a>`);
+      }
+      if (r.source_type) links.push(`<span class="sub-link"><b>${esc(r.source_type)}</b></span>`);
+      if (r.provider) links.push(`<span class="sub-link">${esc(r.provider)}</span>`);
+      return `<div class="link-stack">${links.join("")}</div>`;
+    }
+
+    function renderCustomInfo(r) {
+      const parts = [];
+      const cost = [r.currency, r.public_price].filter(Boolean).join(" ");
+      if (cost) {
+        const srcTag = r.price_source === "search_snippet" ? ` <span class="badge b-partial-p" style="font-size:9px;">Ref</span>` : "";
+        parts.push(`<strong>${esc(cost)}</strong>${srcTag}`);
+      }
+      const cf = r.custom_fields || {};
+      Object.entries(cf).forEach(([k, v]) => {
+        if (v) parts.push(`<span class="cf-pill"><b>${esc(k.replace(/_/g, " "))}:</b> ${esc(v)}</span>`);
+      });
+      return parts.join("<br>") || `<span class="muted">—</span>`;
+    }
+
+    function renderAlternatives(r) {
+      const alts = Array.isArray(r.alternatives) ? r.alternatives : [];
+      if (!alts.length) return "";
+      const itemsHtml = alts.map(a => {
+        const meta = [];
+        if (a.phone) meta.push(esc(a.phone));
+        if (a.email) meta.push(esc(a.email));
+        if (a.public_price) meta.push(esc(`${a.currency || ""} ${a.public_price}`.trim()));
+        const url = a.website || a.source_url || "";
+        const link = url ? `<a class="cell-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(a.website ? "Website" : linkLabel(url))}</a>` : "";
+        return `<div class="alt-item"><div><strong>${esc(a.name || "Option")}</strong> ${link ? `(${link})` : ""}</div>${meta.length ? `<div class="muted" style="font-size:10.5px;">${meta.join(" · ")}</div>` : ""}</div>`;
+      }).join("");
+      return `<details class="alt-details"><summary>+${alts.length} more option${alts.length > 1 ? "s" : ""}</summary><div class="alt-list">${itemsHtml}</div></details>`;
+    }
+
+    function getFilteredResults() {
+      const q = searchFilter.value.trim().toLowerCase();
+      return latestResults.filter(r => {
+        if (currentTab === "call" && !r.needs_call) return false;
+        if (currentChip === "complete" && r.needs_call) return false;
+        if (currentChip === "high" && r.confidence !== "High") return false;
+        if (currentChip === "no_email" && r.email) return false;
+        if (currentChip === "no_phone" && r.phone) return false;
+        if (!q) return true;
+        const cfText = Object.values(r.custom_fields || {}).join(" ");
+        return [r.area, r.activity, r.matched_name, r.email, r.phone, r.address, r.public_price, r.provider, r.source_type, cfText]
+          .some(v => String(v || "").toLowerCase().includes(q));
+      });
+    }
+
+    function renderTable() {
+      const filtered = getFilteredResults();
+      if (!filtered.length) {
+        resultsBody.innerHTML = `<tr><td colspan="10" class="muted" style="text-align:center; padding:26px;">No matching rows.</td></tr>`;
+        return;
+      }
+      resultsBody.innerHTML = filtered.map(r => `<tr>
+        <td class="muted">${esc(r.row_number)}</td>
+        <td>${esc(r.area || "—")}</td>
+        <td><strong>${esc(r.activity)}</strong></td>
+        <td>${statusBadge(r.status, r.needs_call, r.confidence)}</td>
+        <td>${esc(r.matched_name)}${renderAlternatives(r)}</td>
+        <td>${renderEmailsCell(r.email)}</td>
+        <td>${renderPhonesCell(r.phone)}</td>
+        <td>${renderCustomInfo(r)}</td>
+        <td>${esc(r.address || r.price_notes)}</td>
+        <td>${renderLinkCell(r)}</td>
+      </tr>`).join("");
+    }
+
+    function checkProfileSuggestion() {
+      const pill = document.getElementById("profileTipPill");
+      const text = document.getElementById("profileTipText");
+      suggestedSwitchProfileId = null;
+      if (currentMode !== "discover") { pill.classList.remove("show"); return; }
+      const kw = document.getElementById("discoverKeyword").value.trim().toLowerCase();
+      if (!kw) { pill.classList.remove("show"); return; }
+      const activeId = profileSelect.value;
+      const match = PROFILE_HINTS.find(h => h.profile_id !== activeId && profilesMap[h.profile_id] && h.words.some(w => kw.includes(w)));
+      if (!match) { pill.classList.remove("show"); return; }
+      suggestedSwitchProfileId = match.profile_id;
+      text.textContent = `Tip: "${kw}" fits "${match.label}" better.`;
+      pill.classList.add("show");
+    }
+
+    function applyProfileSelection(skipInspect = false) {
+      const p = currentProfile();
+      if (!p) return;
+      savePrefs({ profile_id: p.profile_id });
+      profileDesc.textContent = p.description;
+      document.getElementById("mCompleteRule").textContent = `Rule: ${p.completion_mode.replace(/_/g, " ")}`;
+      strategySelect.innerHTML = p.allowed_strategies.map(st => {
+        const isDef = st === p.default_strategy;
+        return `<option value="${esc(st)}" ${isDef ? "selected" : ""}>${esc(STRATEGY_LABELS[st] || st)}${isDef ? " ★" : ""}</option>`;
+      }).join("");
+      defaultBadge.textContent = `Default: ${p.default_strategy.replace(/_/g, " ")}`;
+      document.getElementById("geminiMode").value = p.use_gemini || "if_missing";
+      document.getElementById("allowFallback").checked = !!p.allow_fallback_on_limit;
+      document.getElementById("fillMissingOnly").checked = !!p.fill_missing_only;
+      checkProfileSuggestion();
+      if (!skipInspect && currentMode === "enrich" && excelFileInput.files[0]) inspectCurrentFile();
+      else scheduleEstimate();
+      updateStartEnabled();
+    }
+
+    function updateStartEnabled() {
+      startBtn.disabled = currentMode === "discover"
+        ? !document.getElementById("discoverKeyword").value.trim()
+        : !excelFileInput.files[0];
+    }
+
+    function collectColumnMapping() {
+      const map = {};
+      mapperFields.querySelectorAll("select[data-field]").forEach(sel => { if (sel.value) map[sel.dataset.field] = sel.value; });
+      return map;
+    }
+
+    function parseDiscoverAreas() { return [...selectedDiscoverAreas]; }
+
+    function renderSelectedAreaChips() {
+      document.getElementById("selectedAreasChips").innerHTML = selectedDiscoverAreas.map((area, idx) =>
+        `<span class="chip">${esc(area)} <button type="button" aria-label="Remove" onclick="removeDiscoverArea(${idx})">×</button></span>`
+      ).join("");
+      savePrefs({ recent_areas: selectedDiscoverAreas.slice(0, 8) });
+    }
+    window.removeDiscoverArea = (idx) => { selectedDiscoverAreas.splice(idx, 1); renderSelectedAreaChips(); scheduleEstimate(); };
+    function addDiscoverArea(areaName) {
+      const clean = String(areaName || "").trim();
+      if (!clean) return;
+      if (!selectedDiscoverAreas.some(a => a.toLowerCase() === clean.toLowerCase())) {
+        selectedDiscoverAreas.push(clean);
+        renderSelectedAreaChips();
+        scheduleEstimate();
+      }
+      document.getElementById("areaSearchInput").value = "";
+      document.getElementById("areaDropdown").classList.remove("open");
+    }
+
+    function getKeywordSuggestions() {
+      const p = currentProfile();
+      const prefs = loadPrefs();
+      const seen = new Set();
+      const out = [];
+      (prefs.recent_keywords || []).forEach(k => {
+        const lk = k.toLowerCase();
+        if (!seen.has(lk)) { seen.add(lk); out.push({ value: k, tag: "Recent" }); }
+      });
+      ((p && p.suggested_keywords) || []).forEach(k => {
+        const lk = k.toLowerCase();
+        if (!seen.has(lk)) { seen.add(lk); out.push({ value: k, tag: "Profile" }); }
+      });
+      GENERAL_KEYWORDS.forEach(k => {
+        const lk = k.toLowerCase();
+        if (!seen.has(lk)) { seen.add(lk); out.push({ value: k, tag: "General" }); }
+      });
+      return out;
+    }
+
+    function renderKeywordDropdown(queryText = "") {
+      const dd = document.getElementById("keywordDropdown");
+      const q = String(queryText || "").trim().toLowerCase();
+      const items = getKeywordSuggestions().filter(it => !q || it.value.toLowerCase().includes(q));
+      const html = [];
+      if (q && !items.some(it => it.value.toLowerCase() === q)) {
+        html.push(`<div class="combo-opt custom-add" data-val="${esc(queryText.trim())}">Use custom: "${esc(queryText.trim())}"</div>`);
+      }
+      items.slice(0, 14).forEach(it => html.push(`<div class="combo-opt" data-val="${esc(it.value)}"><span>${esc(it.value)}</span><span class="combo-tag">${esc(it.tag)}</span></div>`));
+      dd.innerHTML = html.join("") || `<div class="combo-opt" style="color:var(--muted); cursor:default;">Type any keyword...</div>`;
+      dd.querySelectorAll(".combo-opt[data-val]").forEach(el => el.addEventListener("mousedown", ev => {
+        ev.preventDefault();
+        document.getElementById("discoverKeyword").value = el.dataset.val;
+        dd.classList.remove("open");
+        checkProfileSuggestion();
+        updateStartEnabled();
+        scheduleEstimate();
+      }));
+      dd.classList.add("open");
+    }
+
+    function renderAreaDropdown(queryText = "") {
+      const dd = document.getElementById("areaDropdown");
+      const p = currentProfile();
+      const isSL = !p || String(p.country_code || "lk").toLowerCase() === "lk";
+      const list = (isSL ? SL_AREAS : GLOBAL_AREAS.concat(SL_AREAS.slice(0, 10)))
+        .filter(a => !selectedDiscoverAreas.some(sel => sel.toLowerCase() === a.toLowerCase()));
+      const q = String(queryText || "").trim().toLowerCase();
+      const items = list.filter(a => !q || a.toLowerCase().includes(q));
+      const html = [];
+      if (q && !selectedDiscoverAreas.some(a => a.toLowerCase() === q) && !items.some(a => a.toLowerCase() === q)) {
+        html.push(`<div class="combo-opt custom-add" data-val="${esc(queryText.trim())}">+ Add "${esc(queryText.trim())}"</div>`);
+      }
+      items.slice(0, 15).forEach(a => html.push(`<div class="combo-opt" data-val="${esc(a)}"><span>${esc(a)}</span><span class="combo-tag">+ Add</span></div>`));
+      dd.innerHTML = html.join("") || `<div class="combo-opt" style="color:var(--muted); cursor:default;">Type a city and press Enter</div>`;
+      dd.querySelectorAll(".combo-opt[data-val]").forEach(el => el.addEventListener("mousedown", ev => {
+        ev.preventDefault();
+        addDiscoverArea(el.dataset.val);
+      }));
+      dd.classList.add("open");
+    }
+
+    async function loadProfiles(selectId = "") {
+      const pRes = await fetch("/api/profiles");
+      if (!pRes.ok) return;
+      const pData = await pRes.json();
+      profilesMap = {};
+      profileSelect.innerHTML = pData.profiles.map(p => {
+        profilesMap[p.profile_id] = p;
+        return `<option value="${esc(p.profile_id)}">${esc(p.display_name)}</option>`;
+      }).join("");
+      const savedId = loadPrefs().profile_id;
+      const wanted = selectId || (profilesMap[savedId] ? savedId : "") || pData.default_profile_id || pData.profiles[0]?.profile_id || "";
+      profileSelect.value = profilesMap[wanted] ? wanted : (pData.profiles[0]?.profile_id || "");
+      applyProfileSelection(true);
+    }
+
+    function openProfileModal(editMode = false) {
+      const modal = document.getElementById("profileModal");
+      document.getElementById("profileModalError").style.display = "none";
+      const baseWrap = document.getElementById("pmBaseWrap");
+      const delBtn = document.getElementById("deleteProfileBtn");
+      editingProfileId = editMode ? profileSelect.value : null;
+      if (!editMode) {
+        document.getElementById("profileModalTitle").textContent = "Create New Business Profile";
+        baseWrap.style.display = "block";
+        delBtn.style.display = "none";
+        document.getElementById("pmDisplayName").value = "";
+        document.getElementById("pmBaseTemplate").value = "spices_wholesale";
+        document.getElementById("pmDescription").value = "";
+        document.getElementById("pmCountryName").value = "Sri Lanka";
+        document.getElementById("pmCountryCode").value = "lk";
+        document.getElementById("pmStrategy").value = "cost_optimized";
+        document.getElementById("pmCompletion").value = "phone_and_digital";
+        document.getElementById("pmPhoneCountryOnly").checked = true;
+        document.getElementById("pmExtractPrices").checked = true;
+        document.getElementById("pmAllowNightly").checked = false;
+        document.getElementById("pmFillMissing").checked = true;
+        document.getElementById("pmCustomFields").value = "Contact Person, Certifications, Main Products";
+        document.getElementById("pmSuggestedKeywords").value = "";
+        document.getElementById("pmTrustedDirs").value = "";
+        document.getElementById("pmExcluded").value = "";
+        modal.classList.add("open");
+        return;
+      }
+      fetch(`/api/profiles/${editingProfileId}`).then(async res => {
+        if (!res.ok) return;
+        const d = await res.json();
+        document.getElementById("profileModalTitle").textContent = `Edit Profile: ${d.display_name}`;
+        baseWrap.style.display = "none";
+        delBtn.style.display = d.is_default_protected ? "none" : "inline-flex";
+        document.getElementById("pmDisplayName").value = d.display_name || "";
+        document.getElementById("pmDescription").value = d.description || "";
+        document.getElementById("pmCountryName").value = d.country_name || "Sri Lanka";
+        document.getElementById("pmCountryCode").value = d.country_code || "lk";
+        document.getElementById("pmStrategy").value = d.default_strategy || "cost_optimized";
+        document.getElementById("pmCompletion").value = d.completion_mode || "phone_and_digital";
+        document.getElementById("pmPhoneCountryOnly").checked = !!d.phone_country_only;
+        document.getElementById("pmExtractPrices").checked = !!d.extract_prices;
+        document.getElementById("pmAllowNightly").checked = !!d.allow_nightly_rates;
+        document.getElementById("pmFillMissing").checked = !!d.fill_missing_only;
+        document.getElementById("pmCustomFields").value = d.custom_fields || "";
+        document.getElementById("pmSuggestedKeywords").value = d.suggested_keywords || "";
+        document.getElementById("pmTrustedDirs").value = d.trusted_directory_domains || "";
+        document.getElementById("pmExcluded").value = d.excluded_domains || "";
+        modal.classList.add("open");
+      });
+    }
+
+    function buildCommonFormData() {
+      const form = new FormData();
+      form.append("mode", currentMode);
+      form.append("profile_id", profileSelect.value);
+      form.append("strategy", strategySelect.value);
+      form.append("use_gemini", document.getElementById("geminiMode").value);
+      form.append("allow_fallback_on_limit", document.getElementById("allowFallback").checked ? "true" : "false");
+      form.append("fill_missing_only", document.getElementById("fillMissingOnly").checked ? "true" : "false");
+      form.append("dedupe_rows", document.getElementById("dedupeRows").checked ? "true" : "false");
+      form.append("scrape_websites", document.getElementById("scrapeSites").checked ? "true" : "false");
+      form.append("use_cache", document.getElementById("useCache").checked ? "true" : "false");
+      form.append("google_places_api_key", document.getElementById("googleKey").value);
+      form.append("serper_api_key", document.getElementById("serperKey").value);
+      form.append("gemini_api_key", document.getElementById("geminiKey").value);
+      if (currentMode === "discover") {
+        form.append("discover_keyword", document.getElementById("discoverKeyword").value);
+        form.append("discover_areas_json", JSON.stringify(parseDiscoverAreas()));
+        form.append("max_results_per_area", document.getElementById("maxResultsPerArea").value || "10");
+      } else if (excelFileInput.files[0]) {
+        form.append("file", excelFileInput.files[0]);
+        form.append("sheet_name", sheetSelect.value || "");
+        form.append("column_mapping_json", JSON.stringify(collectColumnMapping()));
+        const selectedAreas = Array.from(areasBox.querySelectorAll("input[type=checkbox]:checked")).map(cb => cb.value);
+        form.append("areas_json", JSON.stringify(selectedAreas));
+        form.append("limit_rows", document.getElementById("limitRows").value || "0");
+      }
+      return form;
+    }
+
+    function scheduleEstimate() {
+      if (estimateTimer) clearTimeout(estimateTimer);
+      estimateTimer = setTimeout(runEstimate, 250);
+    }
+
+    async function runEstimate() {
+      const box = document.getElementById("estimateBox");
+      const estCostEl = document.getElementById("estCost");
+      const estFreeNote = document.getElementById("estFreeNote");
+      const estBody = document.getElementById("estBody");
+      if (currentMode === "enrich" && !excelFileInput.files[0]) {
+        estCostEl.textContent = "$0.0000";
+        estBody.textContent = "Upload a file to calculate pre-run estimate.";
+        box.classList.remove("warn");
+        return;
+      }
+      if (currentMode === "discover" && !document.getElementById("discoverKeyword").value.trim()) {
+        estCostEl.textContent = "$0.0000";
+        estBody.textContent = "Enter a category/keyword to calculate estimate.";
+        box.classList.remove("warn");
+        return;
+      }
+      try {
+        const res = await fetch("/api/estimate", { method: "POST", body: buildCommonFormData() });
+        if (!res.ok) return;
+        const e = await res.json();
+        const costVal = Number(e.estimated_cost_usd || 0);
+        estCostEl.textContent = costVal === 0 ? "$0.00 (Free)" : `~$${costVal.toFixed(4)}`;
+        estFreeNote.textContent = strategySelect.value === "free_only"
+          ? "100% Free Mode — no paid API credits used."
+          : "Est. API value — free tier / free credits used first until quota ends.";
+        const warns = (e.warnings || []).map(w => `<div style="color:var(--amber-fg); margin-top:4px;">⚠ ${esc(w)}</div>`).join("");
+        box.classList.toggle("warn", (e.warnings || []).length > 0 || costVal >= 0.5);
+        estBody.innerHTML = `<div class="estimate-grid">
+          <div>Total rows: <b>${e.total_rows}</b></div>
+          <div>Search calls: <b>${e.rows_needing_search}</b></div>
+          <div>Cache hits ($0): <b>${e.cached_rows}</b></div>
+          <div>Skipped complete: <b>${e.skipped_complete_rows}</b></div>
+          <div>Duplicates merged: <b>${e.duplicate_rows}</b></div>
+          <div>Direct scrape ($0): <b>${e.direct_scrape_rows}</b></div>
+          <div>Serper credits: <b>${e.estimated_serper_credits}</b></div>
+          <div>Google Places: <b>${e.estimated_calls.google_places}</b></div>
+          <div>Gemini calls: <b>${e.estimated_calls.gemini}</b></div>
+          <div>DDG (free): <b>${e.estimated_calls.duckduckgo}</b></div>
+        </div>${warns}`;
+      } catch (_) {}
+    }
+
+    function renderPreviewRows(rows) {
+      if (!rows || !rows.length) { previewDetails.style.display = "none"; return; }
+      previewTableWrap.innerHTML = `<table class="preview-table">
+        <thead><tr><th>#</th><th>Name</th><th>Location</th><th>Phone</th><th>Email</th><th>Website</th></tr></thead>
+        <tbody>${rows.map(r => `<tr>
+          <td>${esc(r.row_number)}</td>
+          <td title="${esc(r.name)}">${esc(r.name)}</td>
+          <td>${esc(r.area || "—")}</td>
+          <td>${esc(r.phone || "—")}</td>
+          <td>${esc(r.email || "—")}</td>
+          <td>${esc(r.website || "—")}</td>
+        </tr>`).join("")}</tbody>
+      </table>`;
+      previewDetails.style.display = "block";
+    }
+
+    function renderColumnMapper(headers, suggested) {
+      inspectHeaders = headers || [];
+      if (!inspectHeaders.length) { mapperDetails.style.display = "none"; return; }
+      mapperFields.innerHTML = MAPPER_FIELDS.map(f => {
+        const opts = [`<option value="">-- Not mapped --</option>`].concat(
+          inspectHeaders.map(h => `<option value="${esc(h)}" ${suggested[f.key] === h ? "selected" : ""}>${esc(h)}</option>`)
+        );
+        return `<label style="margin:6px 0 2px; font-weight:500;">${esc(f.label)}</label><select data-field="${esc(f.key)}">${opts.join("")}</select>`;
+      }).join("");
+      mapperFields.querySelectorAll("select").forEach(sel => sel.addEventListener("change", scheduleEstimate));
+      mapperDetails.style.display = "block";
+    }
+
+    async function inspectCurrentFile(sheetOverride = "") {
+      const file = excelFileInput.files[0];
+      if (!file) return;
+      fileSummary.textContent = "Inspecting file...";
+      const form = new FormData();
+      form.append("file", file);
+      form.append("profile_id", profileSelect.value);
+      if (sheetOverride) form.append("sheet_name", sheetOverride);
+      const res = await fetch("/api/inspect", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) {
+        fileSummary.textContent = data.detail || "Could not parse file.";
+        previewDetails.style.display = "none";
+        startBtn.disabled = true;
+        return;
+      }
+      fileSummary.textContent = `Loaded ${data.total_activities} rows (${data.file_type.toUpperCase()}) across ${data.areas.length} location group(s).`;
+      if (data.sheets && data.sheets.length > 1) {
+        sheetSelect.innerHTML = data.sheets.map(s => `<option value="${esc(s.name)}" ${s.name === data.selected_sheet ? "selected" : ""}>${esc(s.name)} (${s.row_count})</option>`).join("");
+        sheetSection.style.display = "block";
+      } else sheetSection.style.display = "none";
+      renderPreviewRows(data.preview_rows || []);
+      renderColumnMapper(data.headers, data.suggested_mapping || {});
+      areasBox.innerHTML = data.areas.map(a => `<label class="area-item"><input type="checkbox" value="${esc(a.area)}" checked /><span>${esc(a.area)} (${a.count})</span></label>`).join("");
+      areasBox.querySelectorAll("input").forEach(cb => cb.addEventListener("change", scheduleEstimate));
+      areaSection.style.display = "block";
+      updateStartEnabled();
+      scheduleEstimate();
+    }
+
+    function formatEta(completed, total) {
+      if (!jobStartMs || completed <= 0 || completed >= total) return "";
+      const elapsedSec = (Date.now() - jobStartMs) / 1000;
+      const remainingSec = Math.round((elapsedSec / completed) * (total - completed));
+      if (remainingSec < 2) return "Almost done...";
+      if (remainingSec < 60) return `~${remainingSec}s left`;
+      const m = Math.floor(remainingSec / 60);
+      const s = remainingSec % 60;
+      return `~${m}m ${s}s left`;
+    }
+
+    function applyJobState(job, isLiveComplete = false) {
+      const total = Math.max(job.total || 0, 1);
+      const pct = Math.min(100, Math.round(((job.completed || 0) / total) * 100));
+      progressBar.style.width = `${pct}%`;
+
+      latestResults = job.results || [];
+      const complete = latestResults.filter(r => !r.needs_call).length;
+      const needCall = latestResults.filter(r => r.needs_call).length;
+      const partial = latestResults.filter(r => String(r.status || "").toLowerCase().includes("partial")).length;
+      const g = job.guardrails || {};
+
+      document.getElementById("mProcessed").textContent = job.completed || 0;
+      document.getElementById("mComplete").textContent = complete;
+      document.getElementById("mCall").textContent = needCall;
+      document.getElementById("mPartialSub").textContent = `Partial: ${partial}`;
+      document.getElementById("mCost").textContent = `$${Number(g.total_cost_usd || 0).toFixed(4)}`;
+      document.getElementById("mCacheSub").textContent = `Cache hits: ${g.total_cache_hits || 0}`;
+      document.getElementById("mActiveProv").textContent = g.active_provider || job.strategy || "Idle";
+
+      const disabledProvs = Object.entries(g.disabled_providers || {});
+      if (job.error) {
+        guardrailAlert.className = "alert alert-err";
+        guardrailAlert.textContent = `Error: ${job.error}`;
+        guardrailAlert.style.display = "block";
+      } else if (job.stop_reason || g.stop_reason) {
+        guardrailAlert.className = "alert alert-warn";
+        guardrailAlert.textContent = `Stopped: ${job.stop_reason || g.stop_reason} — partial results are saved and downloadable.`;
+        guardrailAlert.style.display = "block";
+      } else if (disabledProvs.length) {
+        guardrailAlert.className = "alert alert-warn";
+        guardrailAlert.textContent = `Circuit breaker tripped: ${disabledProvs.map(([k, v]) => `${k} (${v})`).join(", ")}`;
+        guardrailAlert.style.display = "block";
+      } else if (g.budget_warning) {
+        guardrailAlert.className = "alert alert-warn";
+        guardrailAlert.textContent = `Approaching budget cap ($${Number(g.total_cost_usd).toFixed(4)} / $${Number(g.max_budget_usd).toFixed(2)}).`;
+        guardrailAlert.style.display = "block";
+      } else guardrailAlert.style.display = "none";
+
+      statusLine.textContent = job.done
+        ? `${job.status === "stopped" ? "Stopped" : "Finished"} ${job.completed}/${job.total} rows (${job.strategy}).`
+        : `Processing ${job.completed}/${job.total}: ${job.last_activity || "..."}`;
+      etaLine.textContent = job.done ? "" : formatEta(job.completed || 0, job.total || 0);
+
+      renderTable();
+
+      if (job.done) {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        startBtn.disabled = false;
+        stopBtn.style.display = "none";
+        downloadBtn.href = `/api/jobs/${job.job_id}/download`;
+        downloadBtn.textContent = job.status === "stopped" ? "⬇ Partial Excel" : "⬇ Excel (.xlsx)";
+        downloadBtn.style.display = "inline-flex";
+        downloadCsvBtn.href = `/api/jobs/${job.job_id}/download-csv`;
+        downloadCsvBtn.style.display = "inline-flex";
+        retryMissingBtn.style.display = needCall > 0 ? "inline-flex" : "none";
+        retryMissingBtn.textContent = `↻ Retry Missing (${needCall})`;
+        if (isLiveComplete) {
+          showToast(
+            `<b>Done!</b> ${complete}/${job.completed} complete · Est. $${Number(g.total_cost_usd || 0).toFixed(4)}`,
+            !!job.error,
+            `<a class="btn btn-download" style="padding:4px 9px; font-size:11px;" href="/api/jobs/${esc(job.job_id)}/download">Excel</a>`
+          );
+        }
+        refreshUsage();
+      } else {
+        retryMissingBtn.style.display = "none";
+      }
+    }
+
+    function beginPolling(jobId) {
+      if (pollTimer) clearInterval(pollTimer);
+      currentJobId = jobId;
+      jobStartMs = Date.now();
+      startBtn.disabled = true;
+      stopBtn.style.display = "inline-flex";
+      downloadBtn.style.display = "none";
+      downloadCsvBtn.style.display = "none";
+      retryMissingBtn.style.display = "none";
+      progressBar.style.width = "0%";
+      switchTab("all");
+      pollTimer = setInterval(async () => {
+        const jRes = await fetch(`/api/jobs/${currentJobId}`);
+        if (!jRes.ok) return;
+        const job = await jRes.json();
+        applyJobState(job, job.done);
+      }, 700);
+    }
+
+    async function loadJobHistory() {
+      const res = await fetch("/api/jobs");
+      if (!res.ok) return;
+      const data = await res.json();
+      const body = document.getElementById("historyBody");
+      if (!data.jobs || !data.jobs.length) {
+        body.innerHTML = `<tr><td colspan="8" class="muted" style="text-align:center; padding:20px;">No jobs yet.</td></tr>`;
+        return;
+      }
+      body.innerHTML = data.jobs.map(j => `<tr>
+        <td><code>${esc(j.job_id)}</code></td>
+        <td>${esc(j.profile_id)}</td>
+        <td>${esc(j.mode)}<div class="sub-link">${esc(j.strategy)}</div></td>
+        <td>${esc(j.filename)}</td>
+        <td><span class="badge ${j.status === "completed" ? "b-found" : j.status === "stopped" ? "b-partial-p" : "b-info"}">${esc(j.status)}</span></td>
+        <td>${j.completed}/${j.total}</td>
+        <td>$${Number(j.actual_cost_usd || 0).toFixed(4)}</td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn-secondary" onclick="viewPastJob('${esc(j.job_id)}')">View</button>
+          ${j.status !== "running" ? `<a class="btn-secondary" href="/api/jobs/${esc(j.job_id)}/download" style="text-decoration:none; margin-left:3px;">XLSX</a>` : ""}
+          ${j.status !== "running" ? `<a class="btn-secondary" href="/api/jobs/${esc(j.job_id)}/download-csv" style="text-decoration:none; margin-left:3px;">CSV</a>` : ""}
+          ${j.status !== "running" ? `<button type="button" class="btn-secondary" style="margin-left:3px;" onclick="retryMissingForJob('${esc(j.job_id)}')">↻</button>` : ""}
+        </td>
+      </tr>`).join("");
+    }
+
+    window.viewPastJob = async (jobId) => {
+      const res = await fetch(`/api/jobs/${jobId}`);
+      if (!res.ok) return;
+      const job = await res.json();
+      currentJobId = jobId;
+      switchTab("all");
+      applyJobState(job, false);
+    };
+
+    window.retryMissingForJob = async (jobId) => {
+      const res = await fetch(`/api/jobs/${jobId}/retry-missing`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ use_cache: false }),
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(esc(data.detail || "Could not retry missing rows."), true); return; }
+      showToast(`Retrying <b>${data.total}</b> incomplete row(s) via <b>${esc(data.strategy)}</b>...`);
+      beginPolling(data.job_id);
+    };
+
+    async function refreshUsage() {
+      const res = await fetch("/api/usage");
+      if (!res.ok) return;
+      const u = await res.json();
+      document.getElementById("headerUsagePill").textContent =
+        `Today: $${Number(u.today.total_cost_usd).toFixed(4)} (${u.today.total_credits} cr) · Month: $${Number(u.month.total_cost_usd).toFixed(4)}`;
+      document.getElementById("usageSummaryWrap").innerHTML = `
+        <div class="metric"><div class="label">Today Value</div><div class="val">$${Number(u.today.total_cost_usd).toFixed(4)}</div><div class="sub">${u.today.total_calls} calls · ${u.today.total_cache_hits} cache hits</div></div>
+        <div class="metric"><div class="label">This Month Value</div><div class="val">$${Number(u.month.total_cost_usd).toFixed(4)}</div><div class="sub">${u.month.total_credits} Serper credits</div></div>
+        <div class="metric"><div class="label">All-Time Value</div><div class="val">$${Number(u.all_time.total_cost_usd).toFixed(4)}</div><div class="sub">${u.all_time.total_calls} total calls</div></div>
+        <div class="metric"><div class="label">Monthly Quota</div><div class="val">${u.monthly_budget_usd != null ? "$" + Number(u.monthly_budget_usd).toFixed(2) : "No cap"}</div><div class="sub">Workspace: ${esc(u.tenant_id)}</div></div>
+      `;
+      const bal = u.balances || {};
+      const providers = [
+        { id: "serper", name: "Serper.dev (Credits)" },
+        { id: "google_places", name: "Google Places (USD)" },
+        { id: "gemini", name: "Gemini AI (USD)" },
+      ];
+      document.getElementById("balancesGrid").innerHTML = providers.map(p => {
+        const b = bal[p.id] || {};
+        const isCredits = p.id === "serper";
+        const rem = isCredits
+          ? (b.remaining_credits != null ? `${b.remaining_credits} credits` : "Not set")
+          : (b.remaining_usd != null ? `$${Number(b.remaining_usd).toFixed(4)}` : "Not set");
+        const startVal = isCredits ? (b.starting_balance_credits ?? "") : (b.starting_balance_usd ?? "");
+        return `<div class="bal-card">
+          <h3>${esc(p.name)}</h3>
+          <div class="muted">Tracked remaining: <strong>${esc(rem)}</strong></div>
+          <label>${isCredits ? "Starting Balance (credits)" : "Starting Budget (USD)"}</label>
+          <input type="number" step="${isCredits ? "1" : "0.01"}" id="bal_${p.id}" value="${esc(startVal)}" placeholder="Enter dashboard balance" />
+          <button type="button" class="btn-secondary" style="margin-top:8px;" onclick="saveBalance('${p.id}', ${isCredits})">Save Balance</button>
+        </div>`;
+      }).join("");
+    }
+
+    window.saveBalance = async (provider, isCredits) => {
+      const raw = document.getElementById(`bal_${provider}`).value;
+      const body = isCredits
+        ? { starting_balance_credits: raw === "" ? null : parseInt(raw, 10) }
+        : { starting_balance_usd: raw === "" ? null : parseFloat(raw) };
+      await fetch(`/api/balances/${provider}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      showToast(`Saved <b>${esc(provider)}</b> balance.`);
+      refreshUsage();
+    };
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("panelResults").classList.toggle("active", tab === "all" || tab === "call");
+      document.getElementById("panelHistory").classList.toggle("active", tab === "history");
+      document.getElementById("panelUsage").classList.toggle("active", tab === "usage");
+      searchFilter.style.display = (tab === "all" || tab === "call") ? "block" : "none";
+      if (tab === "history") loadJobHistory();
+      else if (tab === "usage") refreshUsage();
+      else renderTable();
+    }
+
+    // Bindings
+    document.getElementById("themeToggle").addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll(".fchip").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".fchip").forEach(b => b.classList.toggle("active", b === btn));
+      currentChip = btn.dataset.chip;
+      renderTable();
+    }));
+    document.querySelectorAll(".mode-btn").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b === btn));
+      currentMode = btn.dataset.mode;
+      document.getElementById("enrichPanel").style.display = currentMode === "enrich" ? "block" : "none";
+      document.getElementById("discoverPanel").style.display = currentMode === "discover" ? "block" : "none";
+      checkProfileSuggestion();
+      updateStartEnabled();
+      scheduleEstimate();
+    }));
+    document.querySelectorAll(".preset-btn[data-limit]").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".preset-btn[data-limit]").forEach(b => b.classList.toggle("active", b === btn));
+      document.getElementById("limitRows").value = btn.dataset.limit;
+      scheduleEstimate();
+    }));
+    document.querySelectorAll(".preset-btn[data-maxres]").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll(".preset-btn[data-maxres]").forEach(b => b.classList.toggle("active", b === btn));
+      document.getElementById("maxResultsPerArea").value = btn.dataset.maxres;
+      scheduleEstimate();
+    }));
+
+    document.getElementById("profileTipSwitchBtn").addEventListener("click", () => {
+      if (suggestedSwitchProfileId && profilesMap[suggestedSwitchProfileId]) {
+        profileSelect.value = suggestedSwitchProfileId;
+        applyProfileSelection(true);
+        showToast(`Switched profile to <b>${esc(profilesMap[suggestedSwitchProfileId].display_name)}</b>.`);
+      }
+    });
+
+    document.getElementById("copyEmailsBtn").addEventListener("click", () => {
+      const list = [...new Set(getFilteredResults().flatMap(r => String(r.email || "").split(";").map(x => x.trim()).filter(Boolean)))];
+      if (!list.length) { showToast("No emails in current view.", true); return; }
+      navigator.clipboard?.writeText(list.join("\n"));
+      showToast(`Copied <b>${list.length}</b> email(s).`);
+    });
+    document.getElementById("copyPhonesBtn").addEventListener("click", () => {
+      const list = [...new Set(getFilteredResults().flatMap(r => String(r.phone || "").split(";").map(x => x.trim()).filter(Boolean)))];
+      if (!list.length) { showToast("No phone numbers in current view.", true); return; }
+      navigator.clipboard?.writeText(list.join("\n"));
+      showToast(`Copied <b>${list.length}</b> phone number(s).`);
+    });
+    retryMissingBtn.addEventListener("click", () => { if (currentJobId) window.retryMissingForJob(currentJobId); });
+
+    profileSelect.addEventListener("change", () => applyProfileSelection(false));
+    strategySelect.addEventListener("change", scheduleEstimate);
+    sheetSelect.addEventListener("change", () => inspectCurrentFile(sheetSelect.value));
+    excelFileInput.addEventListener("change", () => inspectCurrentFile());
+    searchFilter.addEventListener("input", renderTable);
+    ["limitRows", "discoverKeyword", "maxResultsPerArea", "geminiMode", "fillMissingOnly", "dedupeRows", "useCache", "googleKey", "serperKey", "geminiKey"]
+      .forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", () => { checkProfileSuggestion(); updateStartEnabled(); scheduleEstimate(); });
+        el.addEventListener("change", () => { checkProfileSuggestion(); updateStartEnabled(); scheduleEstimate(); });
+      });
+
+    // Keyboard shortcut '/' to jump to filter box
+    document.addEventListener("keydown", ev => {
+      if (ev.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+        ev.preventDefault();
+        searchFilter.removeAttribute("readonly");
+        searchFilter.focus();
+      }
+    });
+
+    const kwInput = document.getElementById("discoverKeyword");
+    kwInput.addEventListener("focus", () => renderKeywordDropdown(kwInput.value));
+    kwInput.addEventListener("input", () => renderKeywordDropdown(kwInput.value));
+    kwInput.addEventListener("blur", () => setTimeout(() => document.getElementById("keywordDropdown").classList.remove("open"), 150));
+
+    const areaInput = document.getElementById("areaSearchInput");
+    areaInput.addEventListener("focus", () => renderAreaDropdown(areaInput.value));
+    areaInput.addEventListener("input", () => renderAreaDropdown(areaInput.value));
+    areaInput.addEventListener("keydown", ev => {
+      if (ev.key === "Enter" || ev.key === ",") { ev.preventDefault(); addDiscoverArea(areaInput.value.replace(/,$/, "")); }
+    });
+    areaInput.addEventListener("blur", () => setTimeout(() => document.getElementById("areaDropdown").classList.remove("open"), 150));
+
+    document.getElementById("newProfileBtn").addEventListener("click", () => openProfileModal(false));
+    document.getElementById("editProfileBtn").addEventListener("click", () => openProfileModal(true));
+    document.getElementById("closeProfileModal").addEventListener("click", () => document.getElementById("profileModal").classList.remove("open"));
+    document.getElementById("cancelProfileBtn").addEventListener("click", () => document.getElementById("profileModal").classList.remove("open"));
+    document.getElementById("pmCountryName").addEventListener("input", ev => {
+      const code = COUNTRY_CODES[ev.target.value.trim().toLowerCase()];
+      if (code) document.getElementById("pmCountryCode").value = code;
+    });
+    document.getElementById("pmBaseTemplate").addEventListener("change", ev => {
+      const tpl = ev.target.value;
+      if (tpl === "airbnb_stays") {
+        document.getElementById("pmAllowNightly").checked = true;
+        document.getElementById("pmCompletion").value = "contact_only";
+        document.getElementById("pmCustomFields").value = "Nightly Rate, Bedrooms, Booking Links";
+      } else if (tpl === "bsl_tours") {
+        document.getElementById("pmAllowNightly").checked = false;
+        document.getElementById("pmCompletion").value = "contact_and_price";
+        document.getElementById("pmCustomFields").value = "";
+      } else {
+        document.getElementById("pmAllowNightly").checked = false;
+        document.getElementById("pmCompletion").value = "phone_and_digital";
+        document.getElementById("pmCustomFields").value = "Contact Person, Certifications, Main Products";
+      }
+    });
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+      const errBox = document.getElementById("profileModalError");
+      errBox.style.display = "none";
+      const payload = {
+        display_name: document.getElementById("pmDisplayName").value.trim(),
+        base_profile_id: document.getElementById("pmBaseTemplate").value,
+        description: document.getElementById("pmDescription").value.trim(),
+        country_name: document.getElementById("pmCountryName").value.trim() || "Sri Lanka",
+        country_code: document.getElementById("pmCountryCode").value.trim() || "lk",
+        phone_country_only: document.getElementById("pmPhoneCountryOnly").checked,
+        default_strategy: document.getElementById("pmStrategy").value,
+        completion_mode: document.getElementById("pmCompletion").value,
+        extract_prices: document.getElementById("pmExtractPrices").checked,
+        allow_nightly_rates: document.getElementById("pmAllowNightly").checked,
+        fill_missing_only: document.getElementById("pmFillMissing").checked,
+        custom_fields: document.getElementById("pmCustomFields").value,
+        suggested_keywords: document.getElementById("pmSuggestedKeywords").value,
+        trusted_directory_domains: document.getElementById("pmTrustedDirs").value,
+        excluded_domains: document.getElementById("pmExcluded").value,
+      };
+      const url = editingProfileId ? `/api/profiles/${editingProfileId}` : "/api/profiles";
+      const res = await fetch(url, { method: editingProfileId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) { errBox.textContent = data.detail || "Could not save profile."; errBox.style.display = "block"; return; }
+      document.getElementById("profileModal").classList.remove("open");
+      await loadProfiles(data.profile.profile_id);
+      showToast(`Saved profile <b>${esc(data.profile.display_name)}</b>.`);
+    });
+    document.getElementById("deleteProfileBtn").addEventListener("click", async () => {
+      if (!editingProfileId || !confirm(`Delete profile "${editingProfileId}"?`)) return;
+      const res = await fetch(`/api/profiles/${editingProfileId}`, { method: "DELETE" });
+      if (res.ok) {
+        document.getElementById("profileModal").classList.remove("open");
+        showToast(`Deleted profile <b>${esc(editingProfileId)}</b>.`);
+        await loadProfiles("bsl_tours");
+      }
+    });
+
+    document.getElementById("selectAllAreas").addEventListener("click", () => { areasBox.querySelectorAll("input[type=checkbox]").forEach(cb => cb.checked = true); scheduleEstimate(); });
+    document.getElementById("clearAreas").addEventListener("click", () => { areasBox.querySelectorAll("input[type=checkbox]").forEach(cb => cb.checked = false); scheduleEstimate(); });
+
+    startBtn.addEventListener("click", async () => {
+      if (currentMode === "discover") {
+        const kw = document.getElementById("discoverKeyword").value.trim();
+        if (kw) {
+          const prefs = loadPrefs();
+          const next = [kw, ...(prefs.recent_keywords || []).filter(x => x.toLowerCase() !== kw.toLowerCase())].slice(0, 8);
+          savePrefs({ recent_keywords: next });
+        }
+      }
+      const form = buildCommonFormData();
+      form.append("max_budget_usd", document.getElementById("maxBudgetUsd").value || "");
+      form.append("max_gemini_calls", document.getElementById("maxGeminiCalls").value || "");
+      startBtn.disabled = true;
+      guardrailAlert.style.display = "none";
+      statusLine.textContent = "Starting job...";
+      const res = await fetch("/api/jobs", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) {
+        statusLine.textContent = data.detail || "Failed to start job.";
+        startBtn.disabled = false;
+        showToast(esc(data.detail || "Failed to start job."), true);
+        return;
+      }
+      beginPolling(data.job_id);
+    });
+
+    stopBtn.addEventListener("click", async () => {
+      if (!currentJobId) return;
+      stopBtn.disabled = true;
+      await fetch(`/api/jobs/${currentJobId}/stop`, { method: "POST" });
+      showToast("Stop requested — finishing active rows...");
+      stopBtn.disabled = false;
+    });
+
+    (async () => {
+      const prefs = loadPrefs();
+      if (prefs.dark) applyTheme(true);
+      if (Array.isArray(prefs.recent_areas) && prefs.recent_areas.length) {
+        selectedDiscoverAreas = prefs.recent_areas;
+        renderSelectedAreaChips();
+      }
+      searchFilter.value = "";
+      try {
+        await loadProfiles();
+        const cRes = await fetch("/api/config-status");
+        if (cRes.ok) {
+          const st = await cRes.json();
+          envKeyFlags = st;
+          const active = [];
+          if (st.google_places) active.push("Google Places");
+          if (st.serper) active.push("Serper.dev");
+          if (st.gemini) active.push("Gemini");
+          document.getElementById("envKeyStatus").textContent = active.length
+            ? `Active from .env: ${active.join(", ")}.`
+            : "No .env API keys detected — free search + scraping mode available.";
+        }
+      } catch (_) {}
+      refreshUsage();
+    })();
+  </script>
+</body>
+</html>
