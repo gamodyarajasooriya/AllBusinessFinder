@@ -8,30 +8,43 @@ See [PROPOSAL.md](PROPOSAL.md) for the full Stage 1 & Stage 2 architecture plan.
 
 ## Key Features (Stage 1)
 
-- **Business Profiles (`profiles/`):** Swap industries purely via JSON config — zero code changes required:
-  - `bsl_tours.json` — Sri Lankan tour activities, retail prices, `bestsrilankatours.com` excluded, blocks `per night`.
-  - `spices_wholesale.json` — B2B exporters/suppliers, Phone + (Email or Website) completion rule (no price required), extracts `contact_person`, `certifications`, `main_products`, `moq`, trusts official directories (EDB, DEA, Spice Council, IPC).
-  - `airbnb_stays.json` — Villa/property managers, allows `per night` / `room rate`, extracts nightly rates, bedrooms, booking links.
-- **Two Input Modes:**
-  - **Enrichment Mode:** Upload any `.xlsx` or `.csv` file with automatic column mapping, optional `Location`, combined `/` cell splitting (`Email / Website`, multiple phones), **auto-deduplication**, **fill-missing-only** preservation, and **direct website scraping ($0)** when a URL already exists.
-  - **Discovery Mode:** Enter a business category/keyword + areas (no file needed) to discover, deduplicate, enrich, and export leads.
-- **Configurable Search Strategies:** Choose per run via UI dropdown or CLI (`--strategy`):
-  - `cost_optimized` — Cache → Free Search (`DDG/OSM`) → Scrape → Serper `/search` (if missing) → Gemini (if missing)
-  - `free_only` — Cache → Free Search → Scrape ($0)
-  - `serper_first` — Cache → Serper (`/search`, `/places` only if missing phone/address) → Scrape → Gemini
-  - `google_places_first` — Cache → Google Places API (skips free search) → Scrape → Gemini
-  - Separate **Gemini AI toggle** (`if_missing` / `off`) and **Strict vs. Fallback** toggle.
-- **Cost Guardrails & Telemetry:**
-  - **Live pre-run cost estimate** (subtracts cache hits, skipped complete rows, duplicates, and direct-scrape URLs).
-  - Hard caps (`max_budget_usd`, `max_gemini_calls`, per-provider caps) + **HTTP 401/402/429 circuit breaker**.
-  - **Live Stop button** with graceful **partial Excel export**.
-  - **Persistent Usage Ledger & Manual Starting Balance** tracker (today / month / all-time).
-  - Configurable unit pricing in `config/pricing.json`.
-- **SQLite (`SQLAlchemy` + `Alembic`) & ToS-Safe Smart Cache:**
-  - Replaces in-memory `JOBS` and flat JSON cache with persistent **SQLite (WAL mode)** at `data/app.db` (swap `DATABASE_URL` to PostgreSQL/Supabase in Stage 2).
-  - Composite cache key (`query + strategy + provider + requested_fields_hash + profile_version`) with `fetched_at` / `expires_at` TTL metadata.
-  - **Google Places ToS:** stores `place_id` indefinitely; restricts Place content to short temporary TTL (`google_places_temp_hours`).
-  - Domain-level scrape cache avoids re-fetching the same public website.
+### 1. Any-Industry Business Profiles (No Coding Needed)
+- **Built-in Starter Profiles (`profiles/`):**
+  - **BSL Tours (`bsl_tours.json`):** Built for Sri Lankan tour activities — collects retail prices, blocks `per night` hotel rates, and excludes `bestsrilankatours.com`.
+  - **Spices & Wholesale (`spices_wholesale.json`):** Built for B2B exporters and suppliers — marks a row complete with **Phone + (Email or Website)** (no price required), extracts `contact_person`, `certifications`, `main_products`, and `moq`, and trusts official directories (EDB, DEA, Spice Council, IPC).
+  - **Airbnb & Stays (`airbnb_stays.json`):** Built for villa and property managers — allows `per night` / `room rate` pricing and extracts nightly rates, bedrooms, and booking links.
+- **Create & Edit Profiles in the Web UI:** Use **`+ New`**, **`Edit`**, and **`Delete`** right inside the app to set up new industries (e.g., Tea Exporters, Restaurants, Logistics, Clinics) with your own country, phone rules, completion criteria, keyword presets, and custom output columns — no JSON editing or code changes required (`bsl_tours` default stays protected).
+
+### 2. Two Ways to Find & Enrich Leads
+- **Excel / CSV Enrichment Mode:**
+  - Upload any `.xlsx` or `.csv` file with automatic column mapping and a **5-row live preview** before running.
+  - Supports optional `Location`, smart `/` cell splitting (`Email / Website`, multiple phones), **auto-deduplication**, **fill-missing-only** protection (skips already-complete rows at $0), and **direct website scraping ($0)** whenever a URL is already in your sheet.
+- **Discovery Mode (No File Needed):**
+  - Pick or type a business category/keyword and select multiple cities/areas using **searchable dropdown pickers** (with quick presets and custom typing).
+  - Automatically finds, deduplicates, filters out listicles/directories/associations, and enriches matching businesses from scratch.
+
+### 3. Flexible Search Strategies & Cleaner Results
+- **Choose Your Strategy Per Run:** Switch between `cost_optimized` (Free DDG/OSM first → Serper `/search` only if missing), `free_only` ($0), `serper_first`, and `google_places_first` from the UI or CLI (`--strategy`).
+- **Gemini AI & Fallback Controls:** Toggle Gemini (`if_missing` or `off`) and choose **Strict Mode** vs. **Fallback Mode** when paid API limits are reached.
+- **Smart Quality & Accuracy Filters:**
+  - Prioritizes **official company websites** over trusted directories and third-party portals/OTAs.
+  - Falls back to a site's **root homepage + `/contact`** ($0 extra API cost) if a subpage lacks phone or email details.
+  - Strips ad tracking parameters (`srsltid`, `utm_*`), blocks junk/portal emails and dummy repeated-digit phones, and caps confidence (`High` requires an official site, name match, and verified contact/price).
+
+### 4. Cost Guardrails & Live Usage Tracking
+- **Pre-Run Cost Estimate:** Shows expected API calls and approximate USD cost before you start (automatically subtracting cache hits, skipped complete rows, duplicates, and direct-scrape URLs).
+- **Hard Limits & Safety Stops:** Set `max_budget_usd`, `max_gemini_calls`, and per-provider caps, backed by a **401/402/429 circuit breaker** and a **Stop** button that saves partial results safely.
+- **Credits & Usage Dashboard:** Track today's, this month's, and all-time spend alongside optional manual starting balances, with unit rates configured in `config/pricing.json`.
+
+### 5. Polished Web UI & Exports
+- **Built for Everyday Use:** Dark/Light mode toggle, quick row presets (`Test 5`, `Test 15`, `50 rows`, `All`), live ETA progress, Job History tab, and `localStorage` preferences.
+- **Fast Review & Action:** Quick filter chips (`All`, `Complete`, `High Conf.`, `Missing Email`, `Missing Phone`), clickable `mailto:` / `tel:` / WhatsApp (`WA`) links, one-click copy buttons, **`Retry Missing`** for incomplete rows, and both **Excel (`.xlsx`)** and **CSV (`.csv`)** exports.
+
+### 6. Persistent Storage & ToS-Safe Smart Cache
+- **SQLite + Alembic Ready:** Stores jobs, results, usage logs, and caches in `data/app.db` (SQLite WAL mode) via `SQLAlchemy` + `Alembic` — ready to switch `DATABASE_URL` to PostgreSQL/Supabase in Stage 2.
+- **Smart Expiry & Cache Keys:** Separates cached results by query, strategy, provider, requested fields, and profile version, with automatic expiry (`expires_at` TTL) by data type so stale prices or contacts refresh automatically (failed/no-match rows are never cached).
+- **Google Places ToS Compliance:** Stores `place_id` long-term while keeping general Google Places content under a short temporary TTL (`google_places_temp_hours`).
+- **Official-Site Domain Cache:** Avoids re-scraping the same company website repeatedly, while bypassing domain cache on multi-company directories and aggregators so contacts never mix across businesses.
 
 ---
 
