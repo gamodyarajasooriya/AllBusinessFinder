@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import argparse
 from collections import Counter
 import csv
 from datetime import datetime, timezone
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import threading
 from typing import Any
@@ -1005,7 +1007,15 @@ def update_balance(provider: str, body: BalanceUpdateRequest) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    url = "http://127.0.0.1:8000"
+    parser = argparse.ArgumentParser(description="Run Multi-Business Data & Lead Finder web app.")
+    parser.add_argument("--host", default=os.getenv("APP_HOST", "127.0.0.1"))
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.getenv("APP_PORT") or os.getenv("PORT") or 8001),
+    )
+    args = parser.parse_args()
+    url = f"http://{args.host}:{args.port}"
     print(f"Starting Multi-Business Data & Lead Finder at {url}")
     threading.Timer(1.2, lambda: webbrowser.open(url)).start()
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host=args.host, port=args.port)

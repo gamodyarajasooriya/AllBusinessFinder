@@ -58,7 +58,7 @@ Copy-Item .env.example .env
 # 3. Run database migrations (also auto-initializes on startup)
 alembic upgrade head
 
-# 4. Run the Web App (opens http://127.0.0.1:8000)
+# 4. Run the Web App (opens http://127.0.0.1:8001, or pass --port)
 python app.py
 ```
 
