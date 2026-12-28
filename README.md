@@ -31,10 +31,11 @@ See [PROPOSAL.md](PROPOSAL.md) for the full Stage 1 & Stage 2 architecture plan.
   - Falls back to a site's **root homepage + `/contact`** ($0 extra API cost) if a subpage lacks phone or email details.
   - Strips ad tracking parameters (`srsltid`, `utm_*`), blocks junk/portal emails and dummy repeated-digit phones, and caps confidence (`High` requires an official site, name match, and verified contact/price).
 
-### 4. Cost Guardrails & Live Usage Tracking
-- **Pre-Run Cost Estimate:** Shows expected API calls and approximate USD cost before you start (automatically subtracting cache hits, skipped complete rows, duplicates, and direct-scrape URLs).
-- **Hard Limits & Safety Stops:** Set `max_budget_usd`, `max_gemini_calls`, and per-provider caps, backed by a **401/402/429 circuit breaker** and a **Stop** button that saves partial results safely.
-- **Credits & Usage Dashboard:** Track today's, this month's, and all-time spend alongside optional manual starting balances, with unit rates configured in `config/pricing.json`.
+### 4. Cost Guardrails, Pre-Run Estimate & Live Tracking
+- **Before You Start (Pre-Run Cost Estimate):** As soon as you upload a file, pick areas, or switch strategies, the app calculates expected API calls and approximate USD value — automatically subtracting cache hits, already-complete rows, duplicate names, and `$0` direct-scrape URLs. *(It also notes whether you're in 100% Free Mode or using free-tier/free-signup credits before any real spend occurs.)*
+- **While Running (Live Spend & Progress):** During a job, you can watch the **active API/provider** being called right now, **live running cost (`$`)** updating row-by-row, **completion progress**, and **estimated time remaining (ETA)**.
+- **Hard Limits & Safety Stops:** Set `max_budget_usd`, `max_gemini_calls`, and per-provider caps before starting. If a limit is hit (or an API returns `401 / 402 / 429`), the circuit breaker pauses/stops safely — and you can click **Stop** anytime while keeping all partial results ready to export.
+- **After Running (Credits & Usage Dashboard):** View today's, this month's, and all-time usage alongside optional manual starting balances, with unit rates configured in `config/pricing.json`.
 
 ### 5. Polished Web UI & Exports
 - **Built for Everyday Use:** Dark/Light mode toggle, quick row presets (`Test 5`, `Test 15`, `50 rows`, `All`), live ETA progress, Job History tab, and `localStorage` preferences.

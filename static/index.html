@@ -109,6 +109,7 @@
       backdrop-filter: blur(4px);
     }
     .theme-btn {
+      display: inline-flex; align-items: center; gap: 6px;
       background: rgba(255,255,255,0.14);
       border: 1px solid rgba(255,255,255,0.24);
       color: #fff;
@@ -118,6 +119,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .theme-btn svg, .mode-btn svg, .copy-mini svg, .sub-link svg, .btn-mini svg { flex-shrink: 0; vertical-align: middle; }
     .theme-btn:hover { background: rgba(255,255,255,0.24); }
 
     /* Layout */
@@ -173,6 +175,7 @@
       border-radius: 9px; border: 1px solid var(--border);
     }
     .mode-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       border: none; background: transparent; padding: 8px 8px; border-radius: 7px;
       font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s;
     }
@@ -401,7 +404,9 @@
 <body>
   <header>
     <div class="brand">
-      <div class="brand-icon">🧭</div>
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      </div>
       <div>
         <h1>Multi-Business Data &amp; Lead Finder</h1>
         <p>Enrich any Excel/CSV or discover new businesses — profile-driven, ToS-safe, with live cost guardrails.</p>
@@ -409,7 +414,7 @@
     </div>
     <div class="header-right">
       <div class="header-pill" id="headerUsagePill">Today: $0.00 · Month: $0.00</div>
-      <button type="button" class="theme-btn" id="themeToggle" title="Toggle dark/light mode">🌙 Dark</button>
+      <button type="button" class="theme-btn" id="themeToggle" title="Toggle dark/light mode"></button>
     </div>
   </header>
 
@@ -428,8 +433,14 @@
         <div id="profileDesc" class="muted" style="margin-top:4px; font-size:11.5px;">Loading profiles...</div>
 
         <div class="mode-switch">
-          <button type="button" class="mode-btn active" data-mode="enrich">📄 Enrich File</button>
-          <button type="button" class="mode-btn" data-mode="discover">🔍 Discover Leads</button>
+          <button type="button" class="mode-btn active" data-mode="enrich">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Enrich File
+          </button>
+          <button type="button" class="mode-btn" data-mode="discover">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Discover Leads
+          </button>
         </div>
 
         <!-- ENRICH PANEL -->
@@ -670,7 +681,9 @@
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="profileModalTitle">Create New Business Profile</h2>
-        <button type="button" class="btn-mini" id="closeProfileModal">✕</button>
+        <button type="button" class="btn-mini" id="closeProfileModal" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div class="muted" style="margin-bottom:8px;">Configure any industry right here — no JSON or code editing needed.</div>
       <div id="profileModalError" class="alert alert-err" style="margin-bottom:8px;"></div>
@@ -886,9 +899,17 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (_) {}
     }
 
+    const ICONS = {
+      moon: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      sun: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`,
+      copy: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      pin: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      alert: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`
+    };
+
     function applyTheme(dark) {
       document.body.classList.toggle("dark", !!dark);
-      document.getElementById("themeToggle").textContent = dark ? "☀ Light" : "🌙 Dark";
+      document.getElementById("themeToggle").innerHTML = dark ? `${ICONS.sun}<span>Light</span>` : `${ICONS.moon}<span>Dark</span>`;
       savePrefs({ dark: !!dark });
     }
 
@@ -923,7 +944,7 @@
       return String(raw).split(";").map(x => x.trim()).filter(Boolean).map(em =>
         `<div class="contact-item">
           <a class="cell-link" href="mailto:${esc(em)}">${esc(em)}</a>
-          <button type="button" class="copy-mini" title="Copy email" onclick="copyText('${esc(em)}')">📋</button>
+          <button type="button" class="copy-mini" title="Copy email" onclick="copyText('${esc(em)}')">${ICONS.copy}</button>
         </div>`
       ).join("");
     }
@@ -937,8 +958,8 @@
         return `<div class="contact-item">
           <a class="cell-link" href="tel:${esc(telHref)}">${esc(ph)}</a>
           ${waDigits.length >= 9 ? `<a class="wa-badge" href="https://wa.me/${esc(waDigits)}" target="_blank" rel="noopener" title="Open WhatsApp">WA</a>` : ""}
-          <button type="button" class="copy-mini" title="Copy phone" onclick="copyText('${esc(ph)}')">📋</button>
-        </div>`;
+          <button type="button" class="copy-mini" title="Copy phone" onclick="copyText('${esc(ph)}')">${ICONS.copy}</button>
+        </div>`
       }).join("");
     }
 
@@ -952,7 +973,7 @@
       else if (r.source_url) links.push(`<a class="cell-link" href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(linkLabel(r.source_url))} ↗</a>`);
       const primary = r.website || r.source_url || "";
       if (r.maps_url && r.maps_url !== primary) {
-        links.push(`<a class="sub-link" href="${esc(r.maps_url)}" target="_blank" rel="noopener">📍 Google Maps</a>`);
+        links.push(`<a class="sub-link" href="${esc(r.maps_url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;">${ICONS.pin} Google Maps</a>`);
       }
       if (r.source_type) links.push(`<span class="sub-link"><b>${esc(r.source_type)}</b></span>`);
       if (r.provider) links.push(`<span class="sub-link">${esc(r.provider)}</span>`);
@@ -1046,7 +1067,7 @@
       document.getElementById("mCompleteRule").textContent = `Rule: ${p.completion_mode.replace(/_/g, " ")}`;
       strategySelect.innerHTML = p.allowed_strategies.map(st => {
         const isDef = st === p.default_strategy;
-        return `<option value="${esc(st)}" ${isDef ? "selected" : ""}>${esc(STRATEGY_LABELS[st] || st)}${isDef ? " ★" : ""}</option>`;
+        return `<option value="${esc(st)}" ${isDef ? "selected" : ""}>${esc(STRATEGY_LABELS[st] || st)}${isDef ? " (Default)" : ""}</option>`;
       }).join("");
       defaultBadge.textContent = `Default: ${p.default_strategy.replace(/_/g, " ")}`;
       document.getElementById("geminiMode").value = p.use_gemini || "if_missing";
@@ -1280,7 +1301,7 @@
         estFreeNote.textContent = strategySelect.value === "free_only"
           ? "100% Free Mode — no paid API credits used."
           : "Est. API value — free tier / free credits used first until quota ends.";
-        const warns = (e.warnings || []).map(w => `<div style="color:var(--amber-fg); margin-top:4px;">⚠ ${esc(w)}</div>`).join("");
+        const warns = (e.warnings || []).map(w => `<div style="color:var(--amber-fg); margin-top:4px; display:flex; align-items:center; gap:5px;">${ICONS.alert}<span>${esc(w)}</span></div>`).join("");
         box.classList.toggle("warn", (e.warnings || []).length > 0 || costVal >= 0.5);
         estBody.innerHTML = `<div class="estimate-grid">
           <div>Total rows: <b>${e.total_rows}</b></div>
